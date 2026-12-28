@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Источники и методика · Aliot Spectrum</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b111c;color:#edf3fc;font:16px/1.65 system-ui,sans-serif}main{max-width:850px;margin:0 auto;padding:28px 18px 48px}h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:14px 0}h2{font-size:21px;line-height:1.3;margin:0 0 10px}p{margin:8px 0 14px;color:#c5d2e5}a{color:#6ce4db;text-underline-offset:3px;overflow-wrap:anywhere}section{padding:20px;border:1px solid #2a3649;background:#141e2e;border-radius:16px;margin:16px 0}ul{margin:8px 0 0;padding-left:23px;color:#c5d2e5}li+li{margin-top:7px}.tag{font-size:12px;letter-spacing:.08em;color:#6ce4db}.note{font-size:14px;color:#a0b0c6}strong{color:#edf3fc}@media(max-width:520px){main{padding:18px 14px 32px}section{padding:16px}}
+</style>
+</head>
+<body><main>
+<a href="https://akschip.github.io/Aliot-spectrum/">← К калькулятору</a>
+<p class="tag">ALIOT SPECTRUM · SDK V1</p>
+<h1>Источники и методика</h1>
+<section>
+<h2>О расчётных моделях</h2>
+<p>Спектры сторонних светильников в Aliot Spectrum являются <strong>самостоятельными расчётными моделями</strong>, разработанными на основе общедоступных технических характеристик, опубликованных спектральных графиков и независимых измерений. Там, где экспериментальных данных недостаточно, применяются явно обозначенные расчётные допущения.</p>
+<p>Калькулятор оценивает относительную форму спектра и подбирает настройки каналов Aliot с учётом ограничений мощности. Результаты не являются официальными пресетами производителей, измерениями конкретного экземпляра или гарантией совпадения спектра, PAR и освещённости.</p>
+</section>
+<section id="orphek">
+<h2>Orphek Atlantik iCon и OR3</h2>
+<p>Поканальные формы Atlantik iCon основаны на опубликованных графиках и сопоставлены с независимыми измерениями. Относительные веса являются оценочными: измерение в одной геометрии не устанавливает абсолютную интенсивность произвольной установки. OR3 Blue Sky и Blue Plus (60 см) представлены приближёнными моделями; точная численная калибровка отдельных баров не подтверждена.</p>
+<ul>
+<li><a href="https://orphek.com/orphek-atlantik-icon/">Orphek — официальные характеристики и графики каналов Atlantik iCon</a></li>
+<li><a href="https://www.danireef.com/2022/02/01/orphek-atlantik-icon-in-our-danireef-lab-power-and-control/2/">DaniReef LAB — измерения мощности и PPFD</a></li>
+<li><a href="https://orphek.com/product-review-orphek-atlantik-icon-reef-aquarium-led-lighting-by-dana-riddle/">Обзор Dana Riddle — спектральные измерения Atlantik iCon</a></li>
+<li><a href="https://orphek.com/or-bar-led-light/">Orphek — справочные характеристики OR3</a> · <a href="https://orphek.com/led/wp-content/uploads/2023/02/OR3-Reef-Aquarium-LED-catalogue.pdf">каталог OR3</a></li>
+</ul>
+</section>
+<section id="radion">
+<h2>EcoTech Marine Radion XR15 G5/G6</h2>
+<ul>
+<li><strong>G6 Blue:</strong> относительные кривые на основе опубликованных поканальных измерений XR15; точная функция регуляторов не подтверждена. <a href="https://1023world.net/post/20241006-1949">1.023world — измерения</a>.</li>
+<li><strong>G5 Blue:</strong> перенос относительной формы измеренных спектров XR30 на XR15 по одинаковому составу и каналам, указанным производителем; абсолютная мощность не переносится. <a href="https://1023world.net/post/20241006-1949">1.023world</a> · <a href="https://www.aquabluedistribution.com.au/uploaded/files/Radion_g5_lighting_guide.pdf#page=4">руководство EcoTech G5, стр. 4</a>.</li>
+<li><strong>G5 Pro:</strong> модель на основе измерений XR15 и оценки относительных вкладов каналов; проверен отдельный опубликованный режим. <a href="https://recifalnews.fr/2024/11/ecotech-radion-g5-complete-review/">Récifal News</a> · <a href="https://www.danireef.com/2021/01/20/radion-xr15-g5-pro-la-recensione-nel-danireef-lab-perfetta-per-nanoreef/2/">DaniReef LAB</a>.</li>
+<li><strong>G6 Pro:</strong> экспериментальная реконструкция по родственным измеренным кривым, составу диодов и опубликованным широким диапазонам XR30; полных поканальных измерений XR15 Pro нет. <a href="https://reefbuilders.com/2024/10/01/radion-g6-gnc-bluray-x-and-ai-blade-coral-grow-led-light-test/">Sanjay Joshi / Reef Builders</a> · <a href="https://ecotechmarine.com/radion">EcoTech G6</a> · <a href="https://lumileds.com/wp-content/uploads/2022/09/DS144-zh-luxeon-c-color-line-datasheet.pdf">справочная кривая белого канала модели Radion (Lumileds DS144)</a>.</li>
+</ul>
+<p class="note"><a href="https://github.com/AKSchip/Aliot-spectrum/blob/main/docs/radion/VALIDATION_2026-12-28.md">Подробный аудит и ограничения моделей Radion</a>.</p>
+</section>
+<section id="ati">
+<h2>ATI T5</h2>
+<p>Blue Plus, Coral Plus, Purple Plus, True Actinic и Aquablue Special: относительные кривые получены оцифровкой опубликованных спектральных графиков. Веса при смешивании ламп оценены по сравнительным измерениям PPFD и преобразованию из фотонной в относительную энергетическую величину. Абсолютная спектрометрическая калибровка не проводилась.</p>
+<ul><li><a href="https://atinorthamerica.com/lighting/t5-bulbs/">ATI North America — графики пяти типов ламп</a></li><li><a href="https://www.reef2reef.com/threads/the-best-light-testing-performance-so-far-what-makes-t5-the-reef-tank-light-gold-standard.720531/">Bulk Reef Supply / Reef2Reef — сравнительные измерения PPFD</a></li><li><a href="https://github.com/AKSchip/Aliot-spectrum/blob/main/docs/ati/ATI_T5_AUDIT_1.0.2.md">Аудит спектров ATI и метод расчёта относительных весов</a></li></ul>
+</section>
+<section>
+<h2>Правообладатели и ограничения</h2>
+<p>Названия сторонних брендов и моделей используются исключительно для идентификации оборудования. Они принадлежат соответствующим правообладателям. Aliot Spectrum не является официальным приложением EcoTech Marine, Orphek или ATI и не заявляет об их одобрении.</p>
+<p>Ссылки указывают на исходные публикации. Общедоступность публикации не означает, что её материалы распространяются по свободной лицензии. Права на оригинальные материалы сохраняются за их авторами и правообладателями. Иллюстрации светильников в рабочем калькуляторе являются условными схемами.</p>
+</section>
+<p class="note">Методика актуальна для SDK 1.0.2, 28 декабря 2026 г. <a href="https://github.com/AKSchip/Aliot-spectrum/">Репозиторий проекта</a>.</p>
+</main></body></html>
