@@ -48,6 +48,14 @@ with sync_playwright() as p:
     assert [page.locator(".source-panel input[data-channel]").nth(i).get_attribute("aria-label") for i in range(6)]==["CH"+str(i+1) for i in range(6)]
     png()
     tab("ATI T5");assert page.evaluate("domain()")==[350,700];png()
+    default=page.evaluate("state().result.levels")
+    page.get_by_role("button",name="Добавить Aquablue Special",exact=True).tap();wait()
+    assert page.evaluate("state().source")==[2,1,1,0,1]
+    assert page.locator('.fixture-schematic').get_by_text('Aquablue Special × 1').is_visible()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    png()
+    page.get_by_role("button",name="Уменьшить Aquablue Special",exact=True).tap();wait()
+    assert page.evaluate("state().result.levels")==default
     tab("Aliot");assert page.evaluate("state().manual");png()
     assert not errors,errors
     print("PASS V1 only; four Radion models, Orphek exact, ATI/Aliot, real mobile PNG downloads")

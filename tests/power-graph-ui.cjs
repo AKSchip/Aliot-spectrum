@@ -46,7 +46,7 @@ const run=code=>vm.runInContext(code,ctx),get=code=>JSON.parse(run('JSON.stringi
    check(approx(area(a),w0)&&approx(area(b),w1),'Aliot mixture area proportional to actual modeled watts');
    for(const [tab,radionModel] of [[1,0],[1,1],[1,2],[1,3],[2,0],[3,0]]){
     inspect(tab,radionModel);const n=state().source.length;
-    const count=tab===3?4:tab===2?6:n,lo=tab===3?1:10,hi=tab===3?10:100;let strongest=0;
+    const count=tab===3?n:tab===2?6:n,lo=tab===3?1:10,hi=tab===3?10:100;let strongest=0;
     for(let i=0;i<count;i++){
      const values=Array(n).fill(0);values[i]=lo;const a=sourceCurve(values),axis0=displayAxis(a);
      values[i]=hi;const b=sourceCurve(values),axis1=displayAxis(b);
@@ -67,6 +67,12 @@ const run=code=>vm.runInContext(code,ctx),get=code=>JSON.parse(run('JSON.stringi
     checkScaled(a,b,hi/lo,'source two-channel '+tab);
     check(displayAxis(b)>=base-1e-9&&displayAxis(b)>=peak,'source mixture no clipping');
     if(peak<=base)check(approx(displayAxis(b),base),'no expansion without clipping');
+    if(tab===3){
+      const a=sourceCurve([0,1,0,0,1]),axis0=displayAxis(a);
+      const b=sourceCurve([0,2,0,0,2]),axis1=displayAxis(b);
+      checkScaled(a,b,2,'ATI ABS+CP mixture');
+      check(approx(axis0,axis1),'ABS mixed proportional scale stable at four lamps');
+    }
     // Source zero: must be dark, not a normalized peak.
     const zero=sourceCurve(Array(n).fill(0));check(plottedMax(zero.wavelengthNm,zero.target)===0,'source zero');check(approx(displayAxis(zero),1),'dark mixture sane scale');
     // Single Orphek bar intensity scaling uses its own measured relative basis.
