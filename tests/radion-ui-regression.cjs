@@ -9,7 +9,7 @@ const wait=async()=>{while(run('inFlight'))await new Promise(r=>setTimeout(r,5))
  for(let m=0;m<4;m++){
   run(`src=1;model=${m};reset()`);
   const full=await wait(),settings=get('request().channels');assert(Object.values(settings).every(v=>v===100));assert.equal(full.sourceInfo.referenceType,'manual');
-  assert(run('sourcePanel().includes("Мои каналы")'));assert(run('sourcePanel().includes("type=\\"range\\"")'));
+  assert(run('sourcePanel().includes("Мои каналы")'));assert(run('sourcePanel().includes("Опорный спектр") && sourcePanel().includes("Данные и ограничения")'));assert(run('sourcePanel().includes(evidence().badge)'));assert(run('sourcePanel().includes("type=\\"range\\"")'));
   const results=[];
   for(const value of [93,99,100,0,100]){
     run(`slide({value:${value},style:{setProperty(){}},nextElementSibling:{}},0)`);
