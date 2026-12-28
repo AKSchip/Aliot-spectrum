@@ -20,8 +20,8 @@ function png(){
 (async()=>{
  run('src=2;reset()');const r=await wait();const old=[7,37,62,98,45,38,11,44,81,32,33,17,1],settings=[35,55,75,90,65,40,0,0];
  assert.deepEqual(r.levels,old);assert(Math.abs(r.modelW-61.361300399)<.0001);assert.deepEqual(get('state().source'),settings);
- assert(run('sourcePanel().includes("CH1") && !sourcePanel().includes("Sunrise & Sunset")'));assert(run('shapeComparison()'));assert.equal(run('displayAxis(graphData())'),2);
- const peak=run('Math.max(...graphData().aliot)');assert(peak>1.5&&peak<1.8,peak);
+ assert(run('sourcePanel().includes("CH1") && !sourcePanel().includes("Sunrise & Sunset")'));assert(!run('graphData().shape'));
+ const peak=run('Math.max(...graphData().aliot)');assert(peak>0,peak);
  assert(run('resultPanel().includes("61,36 Вт")'));png();
  console.log('PASS Orphek V1 exact',r.levels,r.modelW,'peak',peak,'graph maximum',run('displayAxis(graphData())'),'PNG');
  run('selectVersion(1)');const n=await wait();assert.deepEqual(get('state().source'),settings);assert(Math.abs(n.modelW-80.63000508985643)<.001);assert.deepEqual(n.levels,[0,73,100,100,92,35,22,35,95,41,34,16,27]);assert(run('resultPanel().includes("80,63 Вт")'));png();

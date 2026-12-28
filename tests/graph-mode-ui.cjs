@@ -25,7 +25,7 @@ function png(){
   assert.equal(run('graphMode()'),'visual');const v1=get('graphData()'),b1=get('bandData()');
   const id=run('latest'),levels=get('displayedLevels()'),ref=run('graphStateResult()'),source=get('state().source'),adapt=run('state().adapt');
   run('selectGraphMode(0)');const v1p=get('graphData()');
-  assert.deepEqual(v1.aliot,v1p.aliot);assert.deepEqual(v1.target,v1p.target);assert.deepEqual(b1,get('bandData()'));
+  assert.notDeepEqual(v1.aliot,v1p.aliot);assert.deepEqual(v1.target,v1p.target);assert.deepEqual(b1,get('bandData()'));
   assert.equal(run('latest'),id);assert.strictEqual(run('graphStateResult()'),ref);assert.deepEqual(get('displayedLevels()'),levels);
   run('selectGraphMode(1);selectVersion(1)');await wait();
   const visual=get('graphData()'),b=get('bandData()'),stateId=run('latest'),stateResult=run('graphStateResult()'),before=get('displayedLevels()');
@@ -41,7 +41,7 @@ function png(){
       run('selectGraphMode('+display+')');const p=get(`(()=>{let highest=0,index=0;for(let i=0;i<13;i++){const h=Array(13).fill(0);h[i]=100;state().levels=h;const a=graphData(),peak=plottedMax(a.wavelengthNm,a.aliot);if(peak>highest){highest=peak;index=i}}const h=Array(13).fill(0);h[index]=100;state().levels=h;const a=graphData(),max=displayAxis(a);h[index]=10;const b=graphData();return {top:highest/max,low:plottedMax(b.wavelengthNm,b.aliot)/displayAxis(b),fixed:displayAxis(b)===max}})()`);assert(Math.abs(p.top-.75)<1e-9&&p.low<.1&&p.fixed,JSON.stringify(p));
     }
   }
-  console.log('PASS tab',tab,'V1 equal, V2.5 distinct, source/levels/balance/bands unchanged, both PNGs');
+  console.log('PASS tab',tab,'both versions distinct, source/levels/balance/bands unchanged, both PNGs');
   // Remove const binding before next loop? VM function declaration can be reused.
  }
  run('src=2;selectGraphMode(0);src=3');assert.equal(run('graphMode()'),'visual');run('src=2');assert.equal(run('graphMode()'),'physical');

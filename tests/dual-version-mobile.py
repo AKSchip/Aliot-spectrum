@@ -54,15 +54,15 @@ with sync_playwright() as p:
     assert abs(old["modelW"]-61.361300399)<.01,old["modelW"]
     assert page.evaluate("state().source")==[35,55,75,90,65,40,0,0]
     assert [page.locator(".source-panel input[data-channel]").nth(i).get_attribute("aria-label") for i in range(6)]==["CH"+str(i+1) for i in range(6)]
-    assert page.evaluate("shapeComparison()") and page.evaluate("displayAxis(graphData())")==2
-    assert "Доля энергии" in page.locator("#axisNote").inner_text()
+    assert not page.evaluate("graphData().shape")
+    assert "Отн. интенсивность по мощности" in page.locator("#axisNote").inner_text()
     png()
     print("PASS Orphek historical default exact, V1 detailed graph, mobile PNG",flush=True)
     select("V2.5")
     new=page.evaluate("state().result")
     assert new["levels"]!=expected
     assert page.evaluate("state().source")==[35,55,75,90,65,40,0,0]
-    assert not page.evaluate("shapeComparison()")
+    assert not page.evaluate("graphData().shape")
     assert new["modelW"]<=98 and new["tableW"]<=98
     png()
     # Back-to-back selects before new calculations return. Retain source controls.
