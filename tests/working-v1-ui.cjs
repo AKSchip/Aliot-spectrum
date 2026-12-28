@@ -24,7 +24,7 @@ function off(r){assert(r.off);assert(r.levels.every(v=>v===0));assert.equal(r.mo
  const ui=scripts[1];for(const marker of ['selectVersion','selectGraphMode','calculateVersion','evaluateVersion','getVersion','V2.5','37,7'])assert(!ui.includes(marker),marker);
  run('src=2;reset()');const orphek=await wait(),expected=[7,37,62,98,45,38,11,44,81,32,33,17,1],settings=[35,55,75,90,65,40,0,0];
  assert.deepEqual(orphek.levels,expected);assert(Math.abs(orphek.modelW-61.361300399)<1e-8);safe(orphek);assert.deepEqual(get('state().source'),settings);
- const sourceHTML=run('sourcePanel()');assert(sourceHTML.includes("CH1")&&sourceHTML.includes("CH6")&&sourceHTML.includes("OR3 Blue Sky"));assert(!sourceHTML.includes("V2.5"));assert(!run('chartPanel().includes("Визуальный")'));assert(run('resultPanel().includes("61,36 Вт")'));png();
+ const sourceHTML=run('sourcePanel()');assert(sourceHTML.includes("Расчётная модель OR3 · 90 см"));assert(!sourceHTML.includes('aria-label="Длина баров"'));assert.equal(run('request().barLengthCm'),90);assert(sourceHTML.includes("CH1")&&sourceHTML.includes("CH6")&&sourceHTML.includes("OR3 Blue Sky"));assert(!sourceHTML.includes("V2.5"));assert(!run('chartPanel().includes("Визуальный")'));assert(run('resultPanel().includes("61,36 Вт")'));png();
  const prior=get('bandData()');run('toggleManual()');const man=await wait();assert.deepEqual(man.levels,expected);
  assert.deepEqual(get('bandData()'),prior);run('toggleManual()');assert.deepEqual((await wait()).levels,expected);
  run('step(6,1)');const withBar=await wait();safe(withBar);assert.equal(run('state().source[6]'),1);

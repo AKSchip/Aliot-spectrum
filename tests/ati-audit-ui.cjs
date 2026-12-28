@@ -1,4 +1,4 @@
-// Validate unchanged other-source outputs versus the archived 1.2.2 UI,
+// Validate unchanged other-source outputs versus the 1.2.4 release baseline,
 // and exhaustive five-lamp ATI mixes through the actual embedded SDK+UI.
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),crypto=require('crypto'),path=require('path');
 const html=fs.readFileSync(process.argv[2]||'index.html','utf8'),scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
@@ -27,9 +27,9 @@ const snapshot=run(`(()=>{
  }
  return JSON.stringify(outputs);
 })()`);
-const digest=crypto.createHash('sha256').update(snapshot).digest('hex'),count=JSON.parse(snapshot).length,baseline=path.join(__dirname,'ati-audit-non-ati-v1.2.2.json');
-if(process.argv.includes('--record'))fs.writeFileSync(baseline,JSON.stringify({release:'1.2.2',count,sha256:digest},null,2)+'\n');
-else {const expected=JSON.parse(fs.readFileSync(baseline,'utf8'));assert.equal(count,expected.count);assert.equal(digest,expected.sha256,'Non-ATI outputs differ from archived UI 1.2.2');}
+const digest=crypto.createHash('sha256').update(snapshot).digest('hex'),count=JSON.parse(snapshot).length,baseline=path.join(__dirname,'ati-audit-non-ati-v1.2.4.json');
+if(process.argv.includes('--record'))fs.writeFileSync(baseline,JSON.stringify({release:'1.2.4',count,sha256:digest},null,2)+'\n');
+else {const expected=JSON.parse(fs.readFileSync(baseline,'utf8'));assert.equal(count,expected.count);assert.equal(digest,expected.sha256,'Non-ATI outputs differ from UI 1.2.4 release baseline');}
 console.log('PASS '+count+' exact non-ATI output snapshots (source, fit, manual, power, graph, bands, axis)',digest);
 const values=get(`(()=>{
  src=3;visible=[true,true];delete states[key()];const s=state(),r=[];
