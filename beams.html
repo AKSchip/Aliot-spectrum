@@ -524,17 +524,18 @@ function beamsChannelLimit(q,i){
  const m=sourceModel(q),h=sourceLevels(q);if(!Number.isInteger(i)||i<0||i>=14)throw new RangeError('Неверный канал');
  const c=beamsData.channels[i],limitW=m.dcW??beamsData.capW??Infinity;
  const other=sum(beamsData.channels.map((v,j)=>j===i?0:beamWatts(m,v,h[j])));
- return Math.max(0,Math.min(100,Math.floor(100*Math.pow(Math.max(0,limitW-other)/(m.assemblies*c.maxW),1/c.powerExponent)+1e-10)));
+ return Math.max(0,Math.min(100,Math.floor(1000*Math.pow(Math.max(0,limitW-other)/(m.assemblies*c.maxW),1/c.powerExponent)+1e-9)/10));
 }
 function beamsWithChannel(q,i,value){
  const h=sourceLevels(q);if(!Number.isFinite(value))throw new RangeError('Неверный уровень');
- h[i]=Math.min(beamsChannelLimit(q,i),Math.max(0,Math.floor(value)));
+ h[i]=Math.min(beamsChannelLimit(q,i),Math.max(0,Math.floor(value*10+1e-9)/10));
  return h;
 }
 function beamsDefaultLevels(modelId){
- const q={source:'beams',modelId,channels:[...Array(11).fill(0),30,28,25]};
- let lo=0,hi=100;while(lo<hi){const x=Math.ceil((lo+hi)/2);q.channels.fill(x,0,11);if(!beamsPower(q).limited)lo=x;else hi=x-1}
- q.channels.fill(lo,0,11);return q.channels;
+ const q={source:'beams',modelId,channels:Array(14).fill(0)};
+ // Highest common tenth-percent level satisfying the estimated load budget.
+ let lo=0,hi=1000;while(lo<hi){const x=Math.ceil((lo+hi)/2);q.channels.fill(x/10);if(!beamsPower(q).limited)lo=x;else hi=x-1}
+ return q.channels.fill(lo/10);
 }
 function opticalResponse(c,v){const f=v/100;return c.response30===null?f:f<=.3?f/.3*c.response30:c.response30+(f-.3)/.7*(1-c.response30)}
 function beamsTarget(q){
@@ -628,7 +629,7 @@ function tabs(a,v,fn){return '<div class="tabs">'+a.map((s,i)=>'<button type="bu
 function reset(){delete states[key()];draw()}
 function range(name,i,v,color,handler,channelId=''){
  const limit=channelId?sdk.beamsChannelLimit(request(),i):100;
- return '<div class="channel" style="--k:'+color+'"><b><i class="dot"></i>'+esc(name)+(handler==='slide'?'<small>'+esc(catalog.channels[i].peakNm)+' нм</small>':'')+'</b><input type="range" min="0" max="100" step="1" value="'+v+'" '+(channelId?'data-channel="'+esc(channelId)+'" title="Доступно до '+limit+'%" ':'')+'aria-label="'+esc(name)+'" style="--v:'+v+'%;--cap:'+limit+'%" oninput="'+handler+'(this,'+i+')"><output>'+v+'%</output></div>'
+ return '<div class="channel" style="--k:'+color+'"><b><i class="dot"></i>'+esc(name)+(handler==='slide'?'<small>'+esc(catalog.channels[i].peakNm)+' нм</small>':'')+'</b><input type="range" min="0" max="100" step="0.1" value="'+v+'" '+(channelId?'data-channel="'+esc(channelId)+'" title="Доступно до '+limit+'%" ':'')+'aria-label="'+esc(name)+'" style="--v:'+v+'%;--cap:'+limit+'%" oninput="'+handler+'(this,'+i+')"><output>'+v+'%</output></div>'
 }
 function refreshChannelLimits(){
  const q=request();
@@ -668,7 +669,7 @@ function beamsFixture(){
 }
 function powerStats(){
  const p=sdk.beamsPower(request());
- return 'Расчётная нагрузка LED: <b>'+p.watts.toFixed(1).replace('.',',')+' Вт</b> / 90 Вт <span class="remaining">· осталось '+p.remainingW.toFixed(1).replace('.',',')+' Вт</span><br><small>Серая часть шкалы недоступна при текущей нагрузке. Уменьшите другие каналы, чтобы увеличить выбранный. Мощность оценочная.</small>';
+ return 'Расчётная нагрузка LED: <b>'+p.watts.toFixed(2).replace('.',',')+' Вт</b> / 90 Вт <span class="remaining">· осталось '+p.remainingW.toFixed(2).replace('.',',')+' Вт</span><br><small>Серая часть шкалы недоступна при текущей нагрузке. Уменьшите другие каналы, чтобы увеличить выбранный. Мощность оценочная.</small>';
 }
 function refreshSourceStats(){const el=$('#sourceStats');if(el)el.innerHTML=powerStats()}
 function sourcePanel(){
@@ -783,7 +784,7 @@ function updateGraph(){
  $('#targetLine').setAttribute('d',a&&src!==0?path(w,a.target,max):'');
  $('#curveAliot').setAttribute('opacity',src===0||visible[1]?1:0);$('#curveTarget').setAttribute('opacity',src!==0&&visible[0]?1:0);
  for(let i=0;i<=4;i++)$('#yTick'+i).textContent=axisNumber(max*i/4);
- $('#axisNote').textContent='Отн. интенсивность по мощности · 0–'+axisNumber(max)+(axis.expanded?' · расширена шкала':' · шкала по активному составу')+' · не PAR';
+ $('#axisNote').textContent='Условная относительная интенсивность · 0–'+axisNumber(max)+(axis.expanded?' · расширена шкала':' · шкала по активному составу')+' · не абсолютная яркость и не PAR';
  const s=state(),r=s.result,info=r?.sourceInfo;
  const note=info?' · BEAMS: расчётная смесь':'';
  $('#chartStatus').textContent=s.error?'Ошибка: '+s.error:!a?(fallback?'Расчёт… (без фонового потока)':'Расчёт…'):(r?.off?'Источник выключен · ':'')+'Физический спектр Aliot · SDK V1'+note;
@@ -855,7 +856,7 @@ function spectrumCard(withLogo=true){
  card(chartY,chartH);txt(ref?'Сравнение спектров':'Спектр Aliot',46,chartY+39,24,white,600);
  if(ref){line(562,chartY+30,594,chartY+30,gold,3,[8,5]);txt(short,603,chartY+36,17,gold)}
  line(755,chartY+30,787,chartY+30,cyan,3);txt('Aliot',797,chartY+36,17,cyan);
- txt('Отн. интенсивность по мощности',76,chartY+72,15,dim);txt('Физический график',460,chartY+72,15,dim,600,'center');txt('Длина волны, нм',846,chartY+72,15,dim,500,'right');
+ txt('Условная отн. интенсивность',76,chartY+72,15,dim);txt('Физический график',460,chartY+72,15,dim,600,'center');txt('Длина волны, нм',846,chartY+72,15,dim,500,'right');
  const left=76,right=846,top=chartY+92,bottom=chartY+279;
  const max=displayAxis(a),[start,end]=domain();
  const X=w=>left+(w-start)/(end-start)*(right-left),Y=v=>bottom-v/max*(bottom-top);
@@ -883,7 +884,7 @@ function spectrumCard(withLogo=true){
   txt(b.aliotActive?pct(b.aliot[i]):'—',708,yy,17,white,500,'right');
   if(ref)txt(delta(b.delta?.[i]),854,yy,17,white,500,'right');
  }
- txt('Физический спектр V1 · шкала по активному составу · не PAR',24,H-22,14,dim,450,'left',650);
+ txt('Физический спектр V1 · относительная шкала · не абсолютная яркость и не PAR',24,H-22,14,dim,450,'left',650);
  txt('SDK V1',875,H-22,14,dim,450,'right');
  return {canvas:c,name:'Aliot-'+(ref?sourceName.replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,''):'Custom')+'-V1-B'+s.adapt+'.png'};
 }
