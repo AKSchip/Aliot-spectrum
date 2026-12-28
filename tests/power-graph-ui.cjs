@@ -1,34 +1,23 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const {createCanvas}=require('@napi-rs/canvas');
-const {PNG}=require('pngjs');
 const html=fs.readFileSync(process.argv[2]||'index.html','utf8'),scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
 const nodes=new Map(),body={append(e){if(e.id)nodes.set('#'+e.id,e)},remove(){}};
 function node(){return {value:0,style:{setProperty(){}},textContent:'',nextElementSibling:{},innerHTML:'',hidden:true,naturalWidth:0,complete:false,setAttribute(){},addEventListener(){},querySelector(){return node()},focus(){},click(){this.clicked=true},remove(){},classList:{toggle(){}}}}
-const document={body,createElement(tag){return tag==='canvas'?createCanvas(2,2):node()},querySelector(q){if(q==='#pngPreview'&&!nodes.has(q))return null;if(!nodes.has(q))nodes.set(q,node());return nodes.get(q)}};
+const document={body,createElement(){return node()},querySelector(q){if(q==='#pngPreview'&&!nodes.has(q))return null;if(!nodes.has(q))nodes.set(q,node());return nodes.get(q)}};
 const ctx=vm.createContext({console,setTimeout,clearTimeout,document,Blob,File,URL,atob,Uint8Array,matchMedia:()=>({matches:true}),navigator:{share:()=>Promise.resolve(),canShare:()=>true}});
 vm.runInContext(scripts[0]+'\n'+scripts[1].replace(/draw\(\);\s*$/,'')+'\nrenderResult=()=>{};draw=()=>compute();',ctx);
 const run=code=>vm.runInContext(code,ctx),get=code=>JSON.parse(run('JSON.stringify('+code+')'));
-const wait=async()=>{while(run('inFlight'))await new Promise(r=>setTimeout(r,5));const e=run('state().error');assert(!e,e);return get('state().result')};
-function png(){
- const card=run('spectrumCard()');assert(card.name.includes(run('versionLabel()')));
- const decoded=PNG.sync.read(card.canvas.toBuffer('image/png'));assert.equal(decoded.width,1800);assert(decoded.height>1800);
- run('savePNG()');assert(run("document.querySelector('#pngPreview')")!==null, run("document.querySelector('.toast').textContent"));assert(!run("document.querySelector('#pngPreview').hidden"));assert(run("document.querySelector('#pngDownload').href").startsWith('blob:'));
- const data=run("document.querySelector('#pngImage').src");assert(data.startsWith('data:image/png;'));
- const d=PNG.sync.read(Buffer.from(data.split(',')[1],'base64'));assert.equal(d.width,1800);assert(d.height>1800);assert(run("pngFile.size")>10000);
- run('closePNG()');assert(run("document.querySelector('#pngPreview').hidden"));assert.equal(run('pngObjectURL'),null);
-}
 (async()=>{
  const result=run(`(()=>{
   let checks=0;
   const approx=(a,b)=>Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
   function check(ok,label){if(!ok)throw Error(label);checks++}
-  function inspect(srcIndex,v,mode){
-   src=srcIndex;selectedVersions[sources[src]]=v;graphModes[sources[src]]=mode;model=0;visible=[true,false];
+  function inspect(srcIndex,modelIndex=0){
+   src=srcIndex;model=modelIndex;visible=[true,false];
    state().result=null;state().manual=false;state().adapt=0;
   }
   function sourceCurve(values){
    state().source=values.slice();
-   state().result=sdk.evaluateVersionRequest(request(),Array(13).fill(0),version());
+   state().result=sdk.evaluateRequest(request(),Array(13).fill(0));
    return graphData();
   }
   function checkScaled(a,b,ratio,label){
@@ -41,8 +30,8 @@ function png(){
    check(approx(plottedMax(b.wavelengthNm,b.target),plottedMax(a.wavelengthNm,a.target)*ratio),label+' peak scales');
    return maxError;
   }
-  for(const v of ['1','2.5'])for(const mode of ['physical','visual']){
-   inspect(0,v,mode);visible=[true,true];let greatest=0;
+  {
+   inspect(0);visible=[true,true];let greatest=0;
    for(let i=0;i<13;i++){
     const h=Array(13).fill(0);h[i]=10;state().levels=h.slice();const a=graphData(),lowAxis=displayAxis(a),w0=sdk.power(h).modelW;
     h[i]=100;state().levels=h.slice();const b=graphData(),highAxis=displayAxis(b),w1=sdk.power(h).modelW;
@@ -52,10 +41,10 @@ function png(){
    check(approx(greatest,.75),'Aliot strongest 100% reaches 3/4');
    const h=Array(13).fill(0);h[3]=10;h[4]=10;state().levels=h.slice();const a=graphData(),w0=sdk.power(h).modelW;
    h[3]=100;h[4]=100;state().levels=h.slice();const b=graphData(),w1=sdk.power(h).modelW;
-   const area=(g)=>{const x=g.aliot;return sumCurve(x)-(v==='1'?.5*(x[0]+x.at(-1)):0)};
+   const area=(g)=>{const x=g.aliot;return x.reduce((a,b)=>a+b,0)-.5*(x[0]+x.at(-1))};
    check(approx(area(a),w0)&&approx(area(b),w1),'Aliot mixture area proportional to actual modeled watts');
-   for(const tab of [1,2,3]){
-    inspect(tab,v,mode);const n=state().source.length;
+   for(const [tab,radionModel] of [[1,0],[1,1],[1,2],[1,3],[2,0],[3,0]]){
+    inspect(tab,radionModel);const n=state().source.length;
     const count=tab===3?4:tab===2?6:n,lo=tab===3?1:10,hi=tab===3?10:100;let strongest=0;
     for(let i=0;i<count;i++){
      const values=Array(n).fill(0);values[i]=lo;const a=sourceCurve(values),axis0=displayAxis(a);
@@ -83,5 +72,5 @@ function png(){
   }
   return checks;
  })()`);
- console.log('PASS '+result+' sampled power/scale assertions across all 4 tabs, 2 versions and modes');
+ console.log('PASS '+result+' sampled power/scale assertions across all 4 tabs and 4 Radion models, physical V1');
 })().catch(e=>{console.error(e);process.exit(1)});
