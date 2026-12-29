@@ -65,6 +65,28 @@ async function noPersistence(page){
     assert.equal((await first.headers).authorization!=='Bearer '+token,true,'failed key differs from expected key');
     await filled(page,token);
     await ready(page);await noPersistence(page);
+
+    // Keep last confirmed spectrum and all channel levels during a slow request.
+    const oldPath=await page.locator('#aliotLine').getAttribute('d');
+    const oldLevels=await page.locator('[id^="lvl"]').allTextContents();
+    const oldBands=await page.locator('#bandsSlot tbody').innerText();
+    let sawRequest, releaseRequest;
+    const seen=new Promise(resolve=>{sawRequest=resolve});
+    const release=new Promise(resolve=>{releaseRequest=resolve});
+    await page.route(base.href+'calculate',async route=>{sawRequest();await release;try{await route.continue()}catch{}});
+    try{
+      await page.locator('.source-panel input[type=range]').first().fill('10');
+      await Promise.race([seen,sleep(12000).then(()=>{throw Error('slow calculate not reached')})]);
+      assert.equal(await page.locator('#aliotLine').getAttribute('d'),oldPath,'spectrum retained while calculating');
+      assert.deepEqual(await page.locator('[id^="lvl"]').allTextContents(),oldLevels,'channel values retained');
+      assert.equal(await page.locator('#bandsSlot tbody').innerText(),oldBands,'bands retained');
+      assert.ok(await page.locator('.png').isDisabled(),'cannot export previous result as new');
+      assert.match(await page.locator('#chartStatus').innerText(),/Пересчёт.*предыдущий результат/);
+    }finally{releaseRequest();await page.unroute(base.href+'calculate')}
+    await ready(page);
+    assert.notEqual(await page.locator('#aliotLine').getAttribute('d'),oldPath,'new spectrum eventually rendered');
+    await page.locator('.source-panel input[type=range]').first().fill('100');
+    await ready(page);
     const tabs=page.locator('.source-panel > .tabs');
     const models=page.locator('.source-panel .group .tabs');
     for(const model of ['G6 Pro','G5 Blue','G5 Pro','G6 Blue']){
@@ -78,8 +100,19 @@ async function noPersistence(page){
     // Standalone manual slider goes through the external calculate endpoint.
     const manual=page.getByRole('slider',{name:'Aliot K1',exact:true});
     await manual.waitFor({state:'visible'});
+    const manualOldPath=await page.locator('#aliotLine').getAttribute('d');
+    let manualSeen,manualRelease;
+    const manualStart=new Promise(resolve=>{manualSeen=resolve}),manualGate=new Promise(resolve=>{manualRelease=resolve});
+    await page.route(base.href+'calculate',async route=>{manualSeen();await manualGate;try{await route.continue()}catch{}});
     const edited=page.waitForResponse(r=>apiPath(r.url())&&r.url().endsWith('/calculate')&&r.request().method()==='POST'&&r.ok());
     await manual.evaluate(el=>{el.value='5';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
+    try{
+     await Promise.race([manualStart,sleep(12000).then(()=>{throw Error('manual request not reached')})]);
+     assert.equal(await page.locator('#aliotLine').getAttribute('d'),manualOldPath,'manual spectrum retained');
+     assert.equal(await manual.inputValue(),'5','requested handle remains in place');
+     assert.ok(await manual.isDisabled(),'wait for authoritative channel limit before more edits');
+     assert.ok(await page.locator('.png').isDisabled());
+    }finally{manualRelease();await page.unroute(base.href+'calculate')}
     await edited;await ready(page);
     // Existing preview works and exposes a real PNG, including on mobile.
     await page.getByRole('button',{name:'Сохранить PNG'}).click();
