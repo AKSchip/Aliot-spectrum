@@ -6,10 +6,9 @@ const path=require('node:path');
 const http=require('node:http');
 const {chromium,webkit,devices}=require('playwright');
 const baseText=process.env.ALIOT_API_TEST_BASE||'http://127.0.0.1:8102/api/v1/';
-const base=new URL(baseText), token=process.env.ALIOT_API_TEST_TOKEN;
+const base=new URL(baseText);
 if(base.protocol!=='http:'||base.hostname!=='127.0.0.1'||base.username||base.password||base.search||base.hash||
    !['/api/v1/','/beta/api/v1/'].includes(base.pathname)||!base.port)throw Error('API test target must be explicit HTTP loopback only.');
-if(!token||token.length<32||/[\x00-\x20\x7f]/.test(token))throw Error('Provide a test-only key in ALIOT_API_TEST_TOKEN (32+ chars).');
 const uiOrigin='http://127.0.0.1:18483',prefix='/Aliot-spectrum/beta/';
 let html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 function replaceOnce(s,a,b){assert.equal(s.split(a).length,2,'exactly one fixture replacement');return s.replace(a,b)}
@@ -29,14 +28,10 @@ async function ready(page){
  await page.waitForFunction(()=>document.querySelector('#aliotLine')?.getAttribute('d')?.length>5&&document.querySelector('.png')&&!document.querySelector('.png').disabled,{},{timeout:45000});
  assert.ok(await page.locator('#bandsSlot tbody tr').count()>0,'spectral bands rendered');
 }
-async function filled(page,value){
- await page.locator('#betaKey').fill(value);
- await page.getByRole('button',{name:'Подключиться',exact:true}).click();
-}
+async function retry(page){await page.getByRole('button',{name:'Подключиться',exact:true}).click();}
 async function noPersistence(page){
  assert.equal(await page.evaluate(()=>Object.keys(localStorage).length+Object.keys(sessionStorage).length),0);
- assert.ok(!page.url().includes(token),'secret not in URL');
- assert.ok(!(await page.locator('body').innerText()).includes(token),'secret not in page text');
+ assert.equal(await page.locator('input[type=password]').count(),0,'no key input');
 }
 (async()=>{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(18483,'127.0.0.1',resolve)});
@@ -51,20 +46,13 @@ async function noPersistence(page){
     page.on('request',r=>{if(apiPath(r.url()))requests.push({request:r,url:r.url(),method:r.method(),headers:r.allHeaders().catch(()=>({}))})});
     page.on('pageerror',e=>pageErrors.push(e.message));
     page.on('response',r=>{if(r.ok()&&apiPath(r.url()))successful.add(r.request())});
+    // Simulate the original protected server returning 401; the UI retries without a key.
+    await page.route(base.href+'catalog',route=>route.fulfill({status:401,headers:{'access-control-allow-origin':uiOrigin},contentType:'application/json',body:'{}'}),{times:1});
     await page.goto(uiOrigin+prefix+'index.html');
-    await page.locator('#betaLogin').waitFor({state:'visible'});
-    await sleep(300);assert.equal(requests.length,0,'no request before key input');
+    await page.waitForFunction(()=>document.querySelector('#betaStatus')?.textContent.includes('ещё не обновлён'));
     assert.equal(await page.locator('a:has-text("Источники и методика")').getAttribute('href'),'./sources.html');
-    assert.equal(await page.locator('meta[name=aliot-release]').getAttribute('content'),'4.0.0-beta.2');
-    // Failed key does not leak; retry is possible without reload.
-    await filled(page,(token[0]==='X'?'Y':'X')+token.slice(1));
-    await page.waitForFunction(()=>document.querySelector('#betaStatus')?.textContent.includes('Неверный или просроченный'));
-    assert.equal(await page.locator('#betaKey').inputValue(),'');
-    await noPersistence(page);
-    const first=requests.find(r=>r.method==='GET');assert.ok(first&&first.method==='GET'&&first.url.endsWith('/catalog'));
-    assert.equal((await first.headers).authorization!=='Bearer '+token,true,'failed key differs from expected key');
-    await filled(page,token);
-    await ready(page);await noPersistence(page);
+    assert.equal(await page.locator('meta[name=aliot-release]').getAttribute('content'),'4.0.0-beta.3');
+    await retry(page);await ready(page);await noPersistence(page);
 
     // Keep last confirmed spectrum and all channel levels during a slow request.
     const oldPath=await page.locator('#aliotLine').getAttribute('d');
@@ -146,21 +134,21 @@ async function noPersistence(page){
     await page.getByRole('button',{name:'Отключиться',exact:true}).click();
     continueRequest();await page.unroute(base.href+'calculate');
     await sleep(300);
-    assert.ok(await page.locator('#betaLogin').isVisible(),'stale response did not redraw calculator');
+    assert.ok(await page.locator('#betaRetry').isVisible(),'stale response did not redraw calculator');
     assert.equal(await page.locator('#aliotLine').count(),0);
     const before=requests.length;await sleep(250);assert.equal(requests.length,before,'no request while disconnected');
     await noPersistence(page);
-    await filled(page,token);await ready(page);
-    // Reload is a new session. No network request until the key is entered again.
+    await retry(page);await ready(page);
+    // Reload automatically starts a new anonymous session.
     const prior=requests.length;
-    await page.reload();await page.locator('#betaLogin').waitFor({state:'visible'});
-    await sleep(300);assert.equal(requests.length,prior,'reload does not reuse key');
+    await page.reload();await ready(page);
+    assert.ok(requests.length>prior,'reload automatically connects');
     await noPersistence(page);
     const authorized=await Promise.all(requests.filter(r=>successful.has(r.request)&&(r.method==='GET'||r.method==='POST')).map(r=>r.headers));
     assert.ok(authorized.length>=10);
-    for(const h of authorized)assert.equal(h.authorization==='Bearer '+token,true,'every functional API request uses bearer in header');
+    for(const h of authorized)assert.equal(h.authorization,undefined,'no bearer header');
     assert.equal(pageErrors.length,0,'no uncaught browser exceptions');
-    console.log(engine+': cross-origin authentication, all models/tabs, slider, PNG, disconnect/abort, reload and no persistence OK');
+    console.log(engine+': anonymous cross-origin access, all models/tabs, slider, PNG, disconnect/abort, reload and no persistence OK');
    }finally{await browser.close()}
   }
  }finally{await new Promise(resolve=>server.close(resolve))}
