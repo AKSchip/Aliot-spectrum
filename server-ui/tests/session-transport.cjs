@@ -12,7 +12,7 @@ class Node {
 const document={querySelector(sel){if(sel==='#pngPreview'||sel==='.toast')return null;if(!nodes.has(sel))nodes.set(sel,new Node);return nodes.get(sel)}};
 let handler,requests=[];
 let drawCalls=0,renderCalls=0;
-const sandbox={document,fetch:(url,opts)=>{requests.push({url,opts});return handler(url,opts)},AbortController,DOMException,setTimeout,clearTimeout,location:{origin:'https://evil.invalid'},console,drawStub:()=>drawCalls++,renderStub:()=>renderCalls++};
+const sandbox={document,fetch:(url,opts)=>{requests.push({url,opts});return handler(url,opts)},AbortController,DOMException,setTimeout,clearTimeout,performance,location:{origin:'https://evil.invalid'},console,drawStub:()=>drawCalls++,renderStub:()=>renderCalls++};
 vm.createContext(sandbox);
 function run(s){return vm.runInContext(s,sandbox)}
 run(script);
@@ -110,7 +110,7 @@ const apiOrigin='https://179.254.92.102/beta/api/v1/';
  handler=()=>new Promise(resolve=>resolveResponse=resolve);
  const pumping=run("pending={id:latest,body:{request:{source:'aliot'}}};pump()");
  run('disconnect()');resolveResponse(reply({levels:[1,2,3]}));await pumping;
- assert.equal(renderCalls,0);assert.equal(run('inFlight'),false);assert.equal(run('sessionController'),null);
+ assert.equal(renderCalls,0);assert.equal(run('active'),null);assert.equal(run('sessionController'),null);
  // An incompatible server in mid-calculation returns to retry screen.
  handler=async()=>reply({apiVersion:1,version:'4.0.0'});await run('connect()');
  handler=async()=>reply({},401);await run("pending={id:latest,body:{request:{source:'aliot'}}};pump()");

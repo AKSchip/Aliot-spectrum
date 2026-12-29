@@ -107,42 +107,53 @@ else q.source='aliot';return q}
 const API_BASE='https://179.254.92.102/beta/api/v1/';
 const UI_ORIGIN='https://akschip.github.io';
 let sessionController=null,sessionId=0;
-let latest=0,inFlight=false,pending=null,delay;
+let latest=0,active=null,pending=null,delay,pumpTimer;
+const MIN_CALC_GAP_MS=250;let lastCalcStart=-Infinity;
 function abortError(){return new DOMException('Запрос отменён','AbortError')}
 function apiError(message,status){return Object.assign(new Error(message),{status})}
-async function api(route,body){
+async function api(route,body,jobSignal){
  if(!['catalog','calculate','export'].includes(route)||!sessionController||sessionController.signal.aborted)throw abortError();
  const session=sessionId,signal=sessionController.signal;
  const controller=new AbortController(),abort=()=>controller.abort();
+ if(jobSignal?.aborted)throw abortError();
  signal.addEventListener('abort',abort,{once:true});
+ jobSignal?.addEventListener('abort',abort,{once:true});
  let timedOut=false;const timeout=setTimeout(()=>{timedOut=true;abort()},15000);
  try{
   const headers={};
   if(body!==undefined)headers['Content-Type']='application/json';
   const r=await fetch(API_BASE+route,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
-  if(session!==sessionId||signal.aborted)throw abortError();
+  if(session!==sessionId||signal.aborted||jobSignal?.aborted)throw abortError();
   if(!r.ok){
    const message=r.status===401?'Сервер Beta ещё не обновлён для доступа без ключа. Повторите после обновления.':r.status===403?'Доступ к Beta API запрещён.':r.status===429?'Слишком много запросов. Подождите и повторите.':r.status===503?'Beta API временно недоступен.':r.status>=500?'Ошибка сервера Beta.':'Запрос отклонён сервером Beta.';
    throw apiError(message,r.status);
   }
   let data;try{data=await r.json()}catch{throw apiError('Не удалось прочитать ответ Beta API.')}
-  if(session!==sessionId||signal.aborted)throw abortError();
+  if(session!==sessionId||signal.aborted||jobSignal?.aborted)throw abortError();
   return data;
  }catch(e){
-  if(session!==sessionId||signal.aborted)throw abortError();
+  if(session!==sessionId||signal.aborted||jobSignal?.aborted)throw abortError();
   if(timedOut)throw apiError('Сервер Beta не ответил вовремя.');
   if(e.name==='AbortError'||e.status||e.message==='Не удалось прочитать ответ Beta API.')throw e;
   throw apiError('Не удалось связаться с Beta API. Проверьте соединение.');
- }finally{clearTimeout(timeout);signal.removeEventListener('abort',abort)}
+ }finally{clearTimeout(timeout);signal.removeEventListener('abort',abort);jobSignal?.removeEventListener('abort',abort)}
 }
 async function pump(){
- if(inFlight||!pending)return;
- inFlight=true;const job=pending;pending=null;
+ clearTimeout(pumpTimer);pumpTimer=null;
+ if(!pending)return;
+ if(pending.id!==latest){pending=null;return}
+ // Bound request bursts; keep an existing response in flight until the next
+ // cumulative snapshot can start. Cancelling fetch does not undo server work.
+ const wait=MIN_CALC_GAP_MS-(performance.now()-lastCalcStart);
+ if(wait>0){pumpTimer=setTimeout(pump,Math.ceil(wait));return}
+ const job=pending;pending=null;
+ if(active)active.controller.abort();
+ job.controller=new AbortController();active=job;lastCalcStart=performance.now();
  try{
-  const result=await api('calculate',job.body);
-  if(job.id===latest){const s=state();s.result=result;s.levels=result.levels.slice();s.error='';s.loading=false;s.queuedEdits=[];renderResult()}
- }catch(e){if(job.id===latest&&e.name!=='AbortError'){if(e.status===401){disconnect(e.message)}else{const s=state();s.error=e.message;s.loading=false;renderResult()}}}
- finally{inFlight=false;pump()}
+  const result=await api('calculate',job.body,job.controller.signal);
+  if(job.id===latest&&active===job){const s=state();s.result=result;s.levels=result.levels.slice();s.error='';s.loading=false;s.queuedEdits=[];renderResult()}
+ }catch(e){if(job.id===latest&&active===job&&e.name!=='AbortError'){if(e.status===401){disconnect(e.message)}else{const s=state();s.error=e.message;s.loading=false;renderResult()}}}
+ finally{if(active===job){active=null;pump()}}
 }
 // The server remains authoritative. Retain every ordered manual edit since the
 // last confirmed response; a newer job supersedes the pending job, not its edits.
@@ -308,7 +319,7 @@ function updateGraph(){
  $('#curveAliot').setAttribute('opacity',src===0||visible[1]?1:0);$('#curveTarget').setAttribute('opacity',src!==0&&visible[0]?1:0);
  for(let i=0;i<=4;i++)$('#yTick'+i).textContent=axisNumber(max*i/4);
  const s=state();
- const status=s.error?'Ошибка: '+s.error+(a?' · предыдущий результат':''):s.loading?(a?'Пересчёт… · предыдущий результат':'Расчёт…'):'';
+ const status=s.error?'Ошибка: '+s.error+(a?' · предыдущий результат':''):'';
  $('#chartStatus').textContent=status;$('#chartStatus').hidden=!status;
  $('#retryCalc').hidden=!s.error||s.loading;
  updateBands();
@@ -320,13 +331,13 @@ function updateBands(){
  const delta=v=>Number.isFinite(v)?(v>=.05?'+':'')+fmt(v,false):'—';
  const title=src===1?'Radion':src===2?'Orphek':'ATI T5';
  let html='<details '+(wasOpen?'open':'')+'><summary>Спектральные диапазоны</summary><p class="hint">Доли энергии по физической модели V1'+(b?' · '+b.window+' нм':'')+'.</p>';
- if(!b)html+='<div class="band-wait">'+(state().error?'Нет результата':'Расчёт…')+'</div>';
+ if(!b){if(state().error)html+='<div class="band-wait">Нет результата</div>';}
  else{html+='<table><thead><tr><th>Диапазон, нм</th>'+(src===0?'':'<th>'+title+'</th>')+'<th>Aliot</th>'+(src===0?'':'<th>Δ, п.п.</th>')+'</tr></thead><tbody>';
  for(let i=0;i<b.edges.length-1;i++)html+='<tr><td>'+b.edges[i]+'–'+b.edges[i+1]+'</td>'+(src===0?'':'<td>'+(b.targetActive?fmt(b.target[i]):'—')+'</td>')+'<td class="aliot">'+(b.aliotActive?fmt(b.aliot[i]):'—')+'</td>'+(src===0?'':'<td class="delta">'+delta(b.delta?.[i])+'</td>')+'</tr>';
  html+='</tbody></table>'}
  slot.innerHTML=html+'</details>';
 }
-function powerNote(s){return 'Aliot 100 Вт · '+(src===0?'ручные уровни':s.result?(s.result.off?'источник выключен':s.result.powerStatus==='channel-saturation'?'Есть каналы на 100%; точная причина ограничения не установлена':s.result.powerStatus==='fit-limited'?'Ограничение текущего расчёта':s.result.powerStatus==='discrete-limit'?'Лимит дискретной настройки':'расчёт V1'):'расчёт…')+(s.result?' · '+s.result.power.modelW.toFixed(2).replace('.',',')+' Вт':'')+(s.loading&&s.result?' · …':s.error&&s.result?' · предыдущий расчёт':'')}
+function powerNote(s){return 'Aliot 100 Вт'+(src===0?' · ручные уровни':s.result?' · '+(s.result.off?'источник выключен':s.result.powerStatus==='channel-saturation'?'Есть каналы на 100%; точная причина ограничения не установлена':s.result.powerStatus==='fit-limited'?'Ограничение текущего расчёта':s.result.powerStatus==='discrete-limit'?'Лимит дискретной настройки':'расчёт V1'):'')+(s.result?' · '+s.result.power.modelW.toFixed(2).replace('.',',')+' Вт':'')+(s.error&&s.result?' · предыдущий расчёт':'')}
 // Limits are returned only by the server. During pending edits use the last
 // confirmed result; the handle stays within that confirmed cap. The server
 // still decides final levels when several queued changes affect the budget.
@@ -516,7 +527,7 @@ function login(message='',focus=false){
 }
 function disconnect(message=''){
  sessionId++;sessionController?.abort();sessionController=null;
- latest++;clearTimeout(delay);pending=null;catalog=null;states={};src=1;model=0;visible=[true,true];lastAxisByView.clear();closePNG();$('#pngPreview')?.remove();$('.toast')?.remove();clearTimeout(toastTimer);
+ latest++;clearTimeout(delay);clearTimeout(pumpTimer);pending=null;active?.controller.abort();active=null;lastCalcStart=-Infinity;catalog=null;states={};src=1;model=0;visible=[true,true];lastAxisByView.clear();closePNG();$('#pngPreview')?.remove();$('.toast')?.remove();clearTimeout(toastTimer);
  login(message||'Подключение отключено.',!!message);
 }
 async function connect(){

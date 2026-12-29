@@ -74,7 +74,7 @@ async function noPersistence(page){
       assert.deepEqual(await page.locator('[id^="lvl"]').allTextContents(),oldLevels,'channel values retained');
       assert.equal(await page.locator('#bandsSlot tbody').innerText(),oldBands,'bands retained');
       assert.ok(await page.locator('.png').isDisabled(),'cannot export previous result as new');
-      assert.match(await page.locator('#chartStatus').innerText(),/Пересчёт.*предыдущий результат/);
+      assert.ok(await page.locator('#chartStatus').isHidden(),'no recalculation notice during request');
     }finally{releaseRequest();await page.unroute(base.href+'calculate')}
     await ready(page);
     assert.notEqual(await page.locator('#targetLine').getAttribute('d'),oldTarget,'new target spectrum eventually rendered');
@@ -124,6 +124,31 @@ async function noPersistence(page){
     const confirmed=await page.locator('.manual input[type=range]').evaluateAll(els=>els.map(el=>Number(el.value)));
     assert.deepEqual(confirmed,finalData.levels,'UI reflects authoritative final result');
     assert.deepEqual(await page.locator('.manual input[type=range]').evaluateAll(els=>els.map(el=>Number(el.dataset.limit))),finalData.channelLimits,'caps exactly match server response');
+    // Hold the first HTTP request indefinitely. A newer request must carry
+    // all edits and finish before releasing the old one, even in WebKit.
+    let firstSeen,releaseObsolete;
+    const firstPending=new Promise(resolve=>{firstSeen=resolve});
+    const obsoleteGate=new Promise(resolve=>{releaseObsolete=resolve});
+    await page.route(base.href+'calculate',async route=>{
+     const edits=route.request().postDataJSON()?.edits??[];
+     if(edits.length===1){firstSeen();await obsoleteGate}
+     try{await route.continue()}catch{}
+    });
+    const secondResponse=page.waitForResponse(r=>apiPath(r.url())&&r.url().endsWith('/calculate')&&r.ok()&&r.request().postDataJSON()?.edits?.length===2,{timeout:12000});
+    const k2=page.getByRole('slider',{name:'Aliot K2',exact:true});
+    const lower1=Number(await manual.inputValue())-1,lower2=Number(await k2.inputValue())-1;
+    assert.ok(lower1>=0&&lower2>=0);
+    await manual.evaluate((el,v)=>{el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))},lower1);
+    try{
+     await Promise.race([firstPending,sleep(12000).then(()=>{throw Error('obsolete request did not start')})]);
+     await k2.evaluate((el,v)=>{el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))},lower2);
+     const newest=await secondResponse;const data=await newest.json();await ready(page);
+     assert.deepEqual(newest.request().postDataJSON().edits,[[0,lower1],[1,lower2]],'new request replays old and new edits exactly');
+     assert.deepEqual(await page.locator('.manual input[type=range]').evaluateAll(els=>els.map(el=>Number(el.value))),data.levels);
+     assert.deepEqual(await page.locator('.manual input[type=range]').evaluateAll(els=>els.map(el=>Number(el.dataset.limit))),data.channelLimits);
+     releaseObsolete();await sleep(400);
+     assert.deepEqual(await page.locator('.manual input[type=range]').evaluateAll(els=>els.map(el=>Number(el.value))),data.levels,'late obsolete request did not overwrite newest');
+    }finally{releaseObsolete();await page.unroute(base.href+'calculate')}
     // Existing preview works and exposes a real PNG, including on mobile.
     await page.getByRole('button',{name:'Сохранить PNG'}).click();
     await page.locator('#pngPreview').waitFor({state:'visible'});
