@@ -308,7 +308,7 @@ function updateGraph(){
  $('#curveAliot').setAttribute('opacity',src===0||visible[1]?1:0);$('#curveTarget').setAttribute('opacity',src!==0&&visible[0]?1:0);
  for(let i=0;i<=4;i++)$('#yTick'+i).textContent=axisNumber(max*i/4);
  const s=state();
- const status=s.error?'Ошибка: '+s.error+(a?' · предыдущий результат':''):s.loading?(a?'Пересчёт… · предыдущий результат':'Расчёт…'):'';
+ const status=s.error?'Ошибка: '+s.error+(a?' · предыдущий результат':''):'';
  $('#chartStatus').textContent=status;$('#chartStatus').hidden=!status;
  $('#retryCalc').hidden=!s.error||s.loading;
  updateBands();
@@ -320,13 +320,13 @@ function updateBands(){
  const delta=v=>Number.isFinite(v)?(v>=.05?'+':'')+fmt(v,false):'—';
  const title=src===1?'Radion':src===2?'Orphek':'ATI T5';
  let html='<details '+(wasOpen?'open':'')+'><summary>Спектральные диапазоны</summary><p class="hint">Доли энергии по физической модели V1'+(b?' · '+b.window+' нм':'')+'.</p>';
- if(!b)html+='<div class="band-wait">'+(state().error?'Нет результата':'Расчёт…')+'</div>';
+ if(!b){if(state().error)html+='<div class="band-wait">Нет результата</div>';}
  else{html+='<table><thead><tr><th>Диапазон, нм</th>'+(src===0?'':'<th>'+title+'</th>')+'<th>Aliot</th>'+(src===0?'':'<th>Δ, п.п.</th>')+'</tr></thead><tbody>';
  for(let i=0;i<b.edges.length-1;i++)html+='<tr><td>'+b.edges[i]+'–'+b.edges[i+1]+'</td>'+(src===0?'':'<td>'+(b.targetActive?fmt(b.target[i]):'—')+'</td>')+'<td class="aliot">'+(b.aliotActive?fmt(b.aliot[i]):'—')+'</td>'+(src===0?'':'<td class="delta">'+delta(b.delta?.[i])+'</td>')+'</tr>';
  html+='</tbody></table>'}
  slot.innerHTML=html+'</details>';
 }
-function powerNote(s){return 'Aliot 100 Вт · '+(src===0?'ручные уровни':s.result?(s.result.off?'источник выключен':s.result.powerStatus==='channel-saturation'?'Есть каналы на 100%; точная причина ограничения не установлена':s.result.powerStatus==='fit-limited'?'Ограничение текущего расчёта':s.result.powerStatus==='discrete-limit'?'Лимит дискретной настройки':'расчёт V1'):'расчёт…')+(s.result?' · '+s.result.power.modelW.toFixed(2).replace('.',',')+' Вт':'')+(s.loading&&s.result?' · …':s.error&&s.result?' · предыдущий расчёт':'')}
+function powerNote(s){return 'Aliot 100 Вт'+(src===0?' · ручные уровни':s.result?' · '+(s.result.off?'источник выключен':s.result.powerStatus==='channel-saturation'?'Есть каналы на 100%; точная причина ограничения не установлена':s.result.powerStatus==='fit-limited'?'Ограничение текущего расчёта':s.result.powerStatus==='discrete-limit'?'Лимит дискретной настройки':'расчёт V1'):'')+(s.result?' · '+s.result.power.modelW.toFixed(2).replace('.',',')+' Вт':'')+(s.error&&s.result?' · предыдущий расчёт':'')}
 // Limits are returned only by the server. During pending edits use the last
 // confirmed result; the handle stays within that confirmed cap. The server
 // still decides final levels when several queued changes affect the budget.
