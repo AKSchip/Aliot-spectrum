@@ -467,9 +467,9 @@ function draw(){
 }
 function login(message='',focus=false){
  $('#betaActions').hidden=true;
- $('main').innerHTML='<section class="beta-login"><h1>Подключение к Beta API</h1><p>Введите тестовый ключ владельца. Он используется в памяти этой вкладки и не сохраняется после её закрытия или перезагрузки.</p><form id="betaLogin" autocomplete="off"><label for="betaKey">Ключ Beta</label><input id="betaKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="on" type="submit">Подключиться</button></form><p class="beta-status" id="betaStatus" role="status"></p></section>';
+ $('main').innerHTML='<section class="beta-login"><h1>Подключение к Beta API</h1><p>Введите тестовый ключ владельца. Приложение держит его только в памяти вкладки. Для повторного входа можно использовать менеджер паролей браузера.</p><form id="betaLogin" method="post" autocomplete="on"><input type="text" name="username" autocomplete="username" value="aliot-beta" hidden><label for="betaKey">Ключ Beta</label><input id="betaKey" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required><button class="on" type="submit">Подключиться</button></form><p class="beta-status" id="betaStatus" role="status"></p></section>';
  $('#betaStatus').textContent=message;
- $('#betaLogin').addEventListener('submit',e=>{e.preventDefault();const input=$('#betaKey'),key=input.value.trim();input.value='';if(!key){$('#betaStatus').textContent='Введите ключ Beta.';return;}connect(key)});
+ $('#betaLogin').addEventListener('submit',e=>{e.preventDefault();const input=$('#betaKey'),key=input.value.trim();if(!key){$('#betaStatus').textContent='Введите ключ Beta.';return;}connect(key)});
  if(focus)$('#betaKey').focus();
 }
 function disconnect(message=''){
@@ -483,7 +483,7 @@ async function connect(key){
  if(location.origin!==UI_ORIGIN){login('Откройте тестовый интерфейс на разрешённом адресе GitHub Pages.',true);return;}
  sessionController?.abort();sessionController=new AbortController();const session=++sessionId;betaToken=key;
  $('#betaStatus').textContent='Подключение…';
- $('#betaKey').disabled=true;$('#betaLogin button').disabled=true;$('#betaActions').hidden=false;$('#betaActions .hint').textContent='Тестовый сервер · подключение…';
+ $('#betaKey').readOnly=true;$('#betaLogin button').disabled=true;$('#betaActions').hidden=false;$('#betaActions .hint').textContent='Тестовый сервер · подключение…';
  try{
   const data=await api('catalog');
   if(session!==sessionId)return;

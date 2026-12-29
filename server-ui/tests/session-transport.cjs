@@ -24,6 +24,8 @@ const apiOrigin='https://179.254.92.102/beta/api/v1/';
  assert.equal(requests.length,0);
  assert.equal(document.querySelector('#betaActions').hidden,true);
  assert.ok(document.querySelector('main').innerHTML.includes('type="password"'));
+ assert.ok(document.querySelector('main').innerHTML.includes('autocomplete="current-password"'));
+ assert.ok(document.querySelector('main').innerHTML.includes('autocomplete="username"'));
  assert.ok(!/localStorage|sessionStorage|document\.cookie|indexedDB/.test(script));
  assert.match(html,/connect-src https:\/\/179\.254\.92\.102;/);
  assert.ok(!/new URLSearchParams|location\.search/.test(script));
