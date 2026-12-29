@@ -133,20 +133,43 @@ async function noPersistence(page){
     // Saturation creates red zones; zeroing the channels releases them. Every
     // request still passes through the real ordered manual edit queue.
     async function setAll(v){
-     const response=page.waitForResponse(r=>apiPath(r.url())&&r.url().endsWith('/calculate')&&r.ok()&&r.request().postDataJSON()?.edits?.length===13);
-     await page.locator('.manual input[type=range]').evaluateAll((els,v)=>els.forEach(el=>{el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}),v);
-     const result=await (await response).json();await ready(page);
-     const visual=await page.locator('.manual input[type=range]').evaluateAll(els=>els.map(el=>({cap:Number(el.dataset.limit),style:getComputedStyle(el).backgroundImage,within:el.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth+1})));
+     const sliders=page.locator('.manual input[type=range]');
+     const before=await sliders.evaluateAll(els=>els.map(el=>({value:Number(el.value),cap:Number(el.dataset.limit)})));
+     const expected=before.flatMap((el,i)=>Math.min(v,el.cap)===el.value?[]:[[i,Math.min(v,el.cap)]]);
+     assert.ok(expected.length,'test changes one or more levels');
+     const response=page.waitForResponse(r=>apiPath(r.url())&&r.url().endsWith('/calculate')&&r.ok()&&r.request().postDataJSON()?.edits?.length===expected.length);
+     const immediate=await sliders.evaluateAll((els,v)=>els.map(el=>{el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));const shown=Number(el.value);el.dispatchEvent(new Event('change',{bubbles:true}));return shown}),v);
+     assert.deepEqual(immediate,before.map(el=>Math.min(v,el.cap)),'dragged handles stop at their last confirmed caps immediately');
+     const finalResponse=await response,result=await finalResponse.json();await ready(page);
+     assert.deepEqual(finalResponse.request().postDataJSON().edits,expected,'no over-cap or unchanged requests enqueued');
+     const visual=await sliders.evaluateAll(els=>els.map(el=>({value:Number(el.value),cap:Number(el.dataset.limit),style:getComputedStyle(el).backgroundImage,within:el.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth+1})));
      assert.deepEqual(visual.map(x=>x.cap),result.channelLimits);
-     assert.ok(visual.every(x=>x.within),'slider rails remain inside viewport');
-     for(const el of visual){const red=/rgb\(226, 81, 94\)|#e2515e/.test(el.style);assert.equal(red,el.cap<100,'red gradient only for cap below 100');if(red)assert.ok(el.style.includes(el.cap+'%'),'red starts at server cap')}
-     return result.channelLimits;
+     assert.deepEqual(visual.map(x=>x.value),result.levels);
+     assert.ok(visual.every(x=>x.within&&x.value<=x.cap),'slider rails fit viewport and reflect confirmed limits');
+     for(const el of visual){const red=/rgb\(226,\s*81,\s*94\)|#e2515e/.test(el.style);assert.equal(red,el.cap<100,'red gradient only for cap below 100');if(red)assert.ok(el.style.includes(el.cap+'%'),'red starts at server cap')}
+     return result;
     }
     const saturated=await setAll(100);
-    assert.ok(saturated.some(v=>v<100),'power budget creates unavailable red zone');
+    assert.ok(saturated.channelLimits.some(v=>v<100),'power budget creates unavailable red zone');
+    // Select a near-cap slider. Move it to its maximum if necessary, then
+    // try dragging past the maximum again: no new request should result.
+    const k=saturated.channelLimits.findIndex(v=>v<100);
+    const limitSlider=page.getByRole('slider',{name:'Aliot K'+(k+1),exact:true});
+    if(saturated.levels[k]!==saturated.channelLimits[k]){
+     const response=page.waitForResponse(r=>apiPath(r.url())&&r.url().endsWith('/calculate')&&r.ok()&&r.request().postDataJSON()?.edits?.[0]?.[0]===k);
+     await limitSlider.evaluate(el=>{el.value='100';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
+     await response;await ready(page);
+    }
+    const atLimit=await limitSlider.evaluate(el=>({value:Number(el.value),cap:Number(el.dataset.limit)}));
+    assert.ok(atLimit.cap<100&&atLimit.value===atLimit.cap,'test channel has reached the server-confirmed cap');
+    const beforeLimit=requests.length;
+    const attempted=await limitSlider.evaluate(el=>{el.value='100';el.dispatchEvent(new Event('input',{bubbles:true}));const shown=Number(el.value);el.dispatchEvent(new Event('change',{bubbles:true}));return shown});
+    assert.equal(attempted,atLimit.cap,'handle cannot move into red zone');
+    await sleep(450);
+    assert.equal(requests.length,beforeLimit,'no request when trying to exceed an already reached cap');
     const released=await setAll(0);
-    assert.notDeepEqual(released,saturated,'red caps update after server-confirmed edits');
-    assert.ok(released.every(v=>v===100),'all-off leaves full available channel caps');
+    assert.notDeepEqual(released.channelLimits,saturated.channelLimits,'red caps update after server-confirmed edits');
+    assert.ok(released.channelLimits.every(v=>v===100),'all-off leaves full available channel caps');
     // Abort an obsolete calculation at disconnect, then reauthenticate without reload.
     let intercepted;
     const held=new Promise(resolve=>{intercepted=resolve});

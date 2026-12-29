@@ -29,6 +29,34 @@ const apiOrigin='https://179.254.92.102/beta/api/v1/';
  assert.equal(run("capGradient(20,100)"),'');
  assert.match(run("capGradient(95,22)"),/#e2515e 22%/);
  assert.match(run("capGradient(0,0)"),/#e2515e 0%/);
+ assert.equal(run("clampLevel(97,0)"),0);
+ assert.equal(run("clampLevel(97,100)"),97);
+ assert.equal(run("clampLevel(97,null)"),97);
+ assert.equal(run("clampLevel(97,22)"),22);
+ assert.equal(run("clampLevel(4,22)"),4);
+ // The actual input handler must clamp the native handle immediately.
+ const input={value:'95',dataset:{limit:'22'},style:{setProperty(){},removeProperty(){}},nextElementSibling:{}};
+ sandbox.input=input;run('previewLevel(input)');assert.equal(input.value,'22');assert.equal(input.nextElementSibling.textContent,'22%');
+ input.value='99';input.dataset.limit='0';run('previewLevel(input)');assert.equal(input.value,'0');
+ input.value='99';input.dataset.limit='100';run('previewLevel(input)');assert.equal(input.value,'99');
+ input.value='85';delete input.dataset.limit;run('previewLevel(input)');assert.equal(input.value,'85');
+ // Reproduce the reported near-limit configuration: K7=60, K8=34 are their
+ // confirmed caps and repeated attempts to drag either to 100 are no-ops.
+ sandbox.packed=[8,58,66,100,17,36,60,34,100,87,55,38,12];
+ sandbox.edits=[];
+ run('const oldState=state, oldDisplayed=displayedLevels, oldCompute=compute, oldRender=renderResult;state=()=>({manual:true,result:{channelLimits:packed},queuedEdits:[]});displayedLevels=()=>packed;compute=xs=>edits.push(...xs);renderResult=()=>{}');
+ for(const i of [6,7]){
+  input.dataset.limit=String(sandbox.packed[i]);input.value='100';
+  run('previewLevel(input)');assert.equal(Number(input.value),sandbox.packed[i]);
+  input.value='100';run('editLevel(input,'+i+')');assert.equal(Number(input.value),sandbox.packed[i]);
+ }
+ assert.equal(sandbox.edits.length,0,'attempted over-limit movement does not enqueue a request');
+ input.value='30';run('editLevel(input,7)');assert.equal(JSON.stringify(sandbox.edits),'[[7,30]]','reducing power is still allowed');
+ // A later result may tighten the cap while the same node is being dragged.
+ input.value='30';run('syncRange(input,12)');assert.equal(input.value,'12');
+ run('state=oldState;displayedLevels=oldDisplayed;compute=oldCompute;renderResult=oldRender');
+
+ 
  assert.equal(document.querySelector('#betaActions').hidden,true);
  assert.ok(!document.querySelector('main').innerHTML.includes('type="password"'));
  assert.ok(!/localStorage|sessionStorage|document\.cookie|indexedDB|Authorization|betaToken/.test(script));

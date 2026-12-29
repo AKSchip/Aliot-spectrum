@@ -328,7 +328,8 @@ function updateBands(){
 }
 function powerNote(s){return 'Aliot 100 Вт · '+(src===0?'ручные уровни':s.result?(s.result.off?'источник выключен':s.result.powerStatus==='channel-saturation'?'Есть каналы на 100%; точная причина ограничения не установлена':s.result.powerStatus==='fit-limited'?'Ограничение текущего расчёта':s.result.powerStatus==='discrete-limit'?'Лимит дискретной настройки':'расчёт V1'):'расчёт…')+(s.result?' · '+s.result.power.modelW.toFixed(2).replace('.',',')+' Вт':'')+(s.loading&&s.result?' · …':s.error&&s.result?' · предыдущий расчёт':'')}
 // Limits are returned only by the server. During pending edits use the last
-// confirmed result; a requested handle may exceed it until the server clamps it.
+// confirmed result; the handle stays within that confirmed cap. The server
+// still decides final levels when several queued changes affect the budget.
 const RED_ZONE='#e2515e';
 function channelCap(s,i){
  const caps=s.result?.channelLimits;
@@ -342,6 +343,21 @@ function capGradient(v,cap){
 }
 function capStyle(v,cap){const gradient=capGradient(v,cap);return gradient?'background-image:'+gradient+';':''}
 function capData(cap){return cap===null?'':'data-limit="'+cap+'" '}
+function clampLevel(v,cap){
+ return Math.min(cap??100,Math.max(0,Number(v)||0));
+}
+function elementCap(el){
+ const c=el.dataset.limit;
+ if(c===undefined||c==='')return null;
+ const n=Number(c);return Number.isInteger(n)&&n>=0&&n<=100?n:null;
+}
+function syncRange(el,cap){
+ const value=clampLevel(el.value,cap);
+ el.value=String(value);el.style.setProperty('--v',value+'%');
+ el.nextElementSibling.textContent=value+'%';
+ updateCap(el,cap);
+ return value;
+}
 function updateCap(el,cap){
  if(cap===null)delete el.dataset.limit;else el.dataset.limit=String(cap);
  const gradient=capGradient(el.value,cap);
@@ -356,10 +372,14 @@ function resultPanel(){
  '<button class="png" '+(!graphData()||s.loading||s.error?'disabled':'')+' onclick="savePNG()">Сохранить PNG</button></section>';
 }
 function toggleManual(){const s=state();if(s.loading||s.error)return;if(!s.manual){if(!s.result)return;s.levels=s.result.levels.slice()}s.manual=!s.manual;compute()}
-function previewLevel(el){el.dataset.dragging='1';el.style.setProperty('--v',el.value+'%');updateCap(el,el.dataset.limit===undefined?null:Number(el.dataset.limit));el.nextElementSibling.textContent=el.value+'%'}
+function previewLevel(el){el.dataset.dragging='1';syncRange(el,elementCap(el))}
 function finishPreview(el){setTimeout(()=>{if(el.dataset.dragging){delete el.dataset.dragging;if(el.isConnected)renderResult()}},0)}
 function cancelPreview(el){delete el.dataset.dragging;if(el.isConnected)renderResult()}
-function editLevel(el,i){delete el.dataset.dragging;const s=state();if(!manualBlocked(s))compute([[i,+el.value]]);else renderResult()}
+function editLevel(el,i){
+ delete el.dataset.dragging;const s=state(),value=syncRange(el,channelCap(s,i));
+ const previous=s.queuedEdits.findLast(e=>e[0]===i)?.[1]??displayedLevels()[i];
+ if(!manualBlocked(s)&&value!==previous)compute([[i,value]]);else renderResult()
+}
 function refresh(){compute()}
 function renderResult(){
  const slot=$('#resultSlot'),s=state(),ranges=slot.querySelectorAll('.manual input[type=range]');
@@ -369,8 +389,9 @@ function renderResult(){
   ranges.forEach((el,i)=>{
    const {v,label}=levelFor(s,levels[i],i);
    el.disabled=manualBlocked(s);
-   if(!el.dataset.dragging){el.value=String(v);el.style.setProperty('--v',v+'%');el.nextElementSibling.textContent=label}
-   updateCap(el,channelCap(s,i));
+   if(!el.dataset.dragging)el.value=String(v);
+   const shown=syncRange(el,channelCap(s,i));
+   if(!el.dataset.dragging&&label==='—'&&shown===0)el.nextElementSibling.textContent=label;
   });
   const edit=slot.querySelector('#edit');if(edit){edit.disabled=!s.result||s.loading||!!s.error;edit.textContent=s.manual?'Вернуть расчёт':'Редактировать'}
   slot.querySelector('#aliotPowerNote').textContent=powerNote(s);
