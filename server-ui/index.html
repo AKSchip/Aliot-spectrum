@@ -209,7 +209,7 @@ function sourcePanel(){
 function adaptPanel(){
  if(src===0)return '';
  const v=state().adapt;
- return '<section class="adapt-panel"><div class="row"><h2>Спектр — Aliot</h2><output class="accent" id="adaptValue">'+v+'%</output></div><input class="rail adaptation" id="adapt" type="range" min="0" max="100" step="1" value="'+v+'" style="--v:'+v+'%" aria-label="Спектр — Aliot" oninput="adaptTo(this)"><div class="labels"><button type="button" onclick="adaptPreset(0)">Спектр</button><button type="button" onclick="adaptPreset(100)">Aliot</button></div></section>';
+ return '<section class="adapt-panel"><div class="row"><h2>Спектр — Aliot</h2><output class="accent" id="adaptValue">'+v+'%</output></div><input class="rail adaptation" id="adapt" type="range" min="0" max="100" step="1" value="'+v+'" style="--v:'+v+'%" aria-label="Спектр — Aliot" oninput="adaptTo(this)"><div class="labels"><button type="button" onclick="adaptPreset(0)">Спектр</button><button type="button" onclick="adaptPreset(100)">Aliot</button></div><p class="hint">Слева — наиболее близкое совпадение по V1. Справа — больше мощности при ограниченном отклонении формы и диапазонов. Некоторые соседние положения могут давать одинаковые уровни.</p></section>';
 }
 function adaptTo(input){state().adapt=+input.value;input.style.setProperty('--v',input.value+'%');$('#adaptValue').textContent=input.value+'%';refresh()}
 function adaptPreset(n){const el=$('#adapt');el.value=n;adaptTo(el)}
