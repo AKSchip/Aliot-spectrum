@@ -102,19 +102,33 @@ async function noPersistence(page){
     const manual=page.getByRole('slider',{name:'Aliot K1',exact:true});
     await manual.waitFor({state:'visible'});
     const manualOldPath=await page.locator('#aliotLine').getAttribute('d');
+    await page.evaluate(()=>{window.heldK1=document.querySelector('[aria-label="Aliot K1"]')});
     let manualSeen,manualRelease;
     const manualStart=new Promise(resolve=>{manualSeen=resolve}),manualGate=new Promise(resolve=>{manualRelease=resolve});
     await page.route(base.href+'calculate',async route=>{manualSeen();await manualGate;try{await route.continue()}catch{}});
-    const edited=page.waitForResponse(r=>apiPath(r.url())&&r.url().endsWith('/calculate')&&r.request().method()==='POST'&&r.ok());
+    const edited=page.waitForResponse(r=>apiPath(r.url())&&r.url().endsWith('/calculate')&&r.request().method()==='POST'&&r.ok()&&(r.request().postDataJSON()?.edits?.length===3));
     await manual.evaluate(el=>{el.value='5';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
     try{
      await Promise.race([manualStart,sleep(12000).then(()=>{throw Error('manual request not reached')})]);
      assert.equal(await page.locator('#aliotLine').getAttribute('d'),manualOldPath,'manual spectrum retained');
      assert.equal(await manual.inputValue(),'5','requested handle remains in place');
-     assert.ok(await manual.isDisabled(),'wait for authoritative channel limit before more edits');
+     assert.ok(await manual.isEnabled(),'manual slider is not blocked by the first request');
+     assert.ok(await page.locator('.png').isDisabled());
+     const other=page.getByRole('slider',{name:'Aliot K2',exact:true});
+     assert.ok(await other.isEnabled(),'other channel is available during in-flight request');
+     await other.evaluate(el=>{el.value='18';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
+     await manual.evaluate(el=>{el.value='7';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
+     assert.equal(await manual.inputValue(),'7','newest requested K1 kept visible');
+     assert.equal(await other.inputValue(),'18','requested K2 kept visible');
+     assert.equal(await page.evaluate(()=>window.heldK1===document.querySelector('[aria-label="Aliot K1"]')),true,'input DOM not replaced');
      assert.ok(await page.locator('.png').isDisabled());
     }finally{manualRelease();await page.unroute(base.href+'calculate')}
-    await edited;await ready(page);
+    const finalResponse=await edited;await ready(page);
+    assert.deepEqual(finalResponse.request().postDataJSON().edits,[[0,5],[1,18],[0,7]],'all edits replayed in original order');
+    const finalData=await finalResponse.json();
+    assert.ok(finalData.power.modelW<=98.000001&&finalData.power.tableW<=98.000001,'server power constraints unchanged');
+    const confirmed=await page.locator('.manual input[type=range]').evaluateAll(els=>els.map(el=>Number(el.value)));
+    assert.deepEqual(confirmed,finalData.levels,'UI reflects authoritative final result');
     // Existing preview works and exposes a real PNG, including on mobile.
     await page.getByRole('button',{name:'Сохранить PNG'}).click();
     await page.locator('#pngPreview').waitFor({state:'visible'});
