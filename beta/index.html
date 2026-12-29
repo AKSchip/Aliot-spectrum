@@ -98,7 +98,7 @@ const modelLabel=()=>ids[model],key=()=>src===1?ids[model]:sources[src];
 let src=1,model=0,visible=[true,true],states={},toastTimer;
 let catalog;
 const modelInfo=()=>catalog.radion.models.find(m=>m.id===modelLabel());
-function state(){return states[key()]??={source:src===1?modelInfo().manual.channels.map(()=>100):src===2?defaults.orphek.slice():src===3?defaults.ati.slice():[],adapt:0,manual:src===0,levels:catalog.aliot.defaultLevels.slice(),result:null,error:'',loading:false,queuedEdits:null}}
+function state(){return states[key()]??={source:src===1?modelInfo().manual.channels.map(()=>100):src===2?defaults.orphek.slice():src===3?defaults.ati.slice():[],adapt:0,manual:src===0,levels:catalog.aliot.defaultLevels.slice(),result:null,error:'',loading:false,queuedEdits:[]}}
 function request(){const s=state();const q={requestedW:100,balance:s.adapt};if(src===1){q.source='radion';q.modelId=modelLabel();q.channels=Object.fromEntries(modelInfo().manual.channels.map((c,i)=>[c.id,s.source[i]]));}
 else if(src===2)Object.assign(q,{source:'orphek',channels:s.source.slice(0,6),bars:s.source.slice(6),barLengthCm:90});
 else if(src===3)Object.assign(q,{source:'ati',counts:s.source.slice()});
@@ -140,15 +140,24 @@ async function pump(){
  inFlight=true;const job=pending;pending=null;
  try{
   const result=await api('calculate',job.body);
-  if(job.id===latest){const s=state();s.result=result;s.levels=result.levels.slice();s.error='';s.loading=false;s.queuedEdits=null;renderResult()}
- }catch(e){if(job.id===latest&&e.name!=='AbortError'){if(e.status===401){disconnect(e.message)}else{const s=state();s.error=e.message;s.loading=false;s.queuedEdits=null;renderResult()}}}
+  if(job.id===latest){const s=state();s.result=result;s.levels=result.levels.slice();s.error='';s.loading=false;s.queuedEdits=[];renderResult()}
+ }catch(e){if(job.id===latest&&e.name!=='AbortError'){if(e.status===401){disconnect(e.message)}else{const s=state();s.error=e.message;s.loading=false;s.queuedEdits=[];renderResult()}}}
  finally{inFlight=false;pump()}
 }
+// The server remains authoritative. Retain every ordered manual edit since the
+// last confirmed response; a newer job supersedes the pending job, not its edits.
+const MAX_MANUAL_EDITS=64;
 function compute(edits){
- const s=state(),id=++latest;clearTimeout(delay);pending=null;s.error='';s.loading=true;s.queuedEdits=edits??null;
- const body={request:request()};if(s.manual)body.levels=s.levels.slice();if(edits)body.edits=edits;
+ const s=state();
+ if(edits?.length&&(!s.manual||s.queuedEdits.length+edits.length>MAX_MANUAL_EDITS))return;
+ if(s.manual){if(edits?.length)s.queuedEdits.push(...edits)}else s.queuedEdits=[];
+ const id=++latest;clearTimeout(delay);pending=null;s.error='';s.loading=true;
+ const body={request:request()};
+ if(s.manual){body.levels=s.levels.slice();if(s.queuedEdits.length)body.edits=s.queuedEdits.map(e=>e.slice())}
  renderResult();
- delay=setTimeout(()=>{pending={id,body};pump()},150);
+ const job={id,body};
+ if(edits?.length){pending=job;pump()}
+ else delay=setTimeout(()=>{pending=job;pump()},150);
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -317,17 +326,37 @@ function updateBands(){
  html+='</tbody></table>'}
  slot.innerHTML=html+'</details>';
 }
+function powerNote(s){return 'Aliot 100 Вт · '+(src===0?'ручные уровни':s.result?(s.result.off?'источник выключен':s.result.powerStatus==='channel-saturation'?'Есть каналы на 100%; точная причина ограничения не установлена':s.result.powerStatus==='fit-limited'?'Ограничение текущего расчёта':s.result.powerStatus==='discrete-limit'?'Лимит дискретной настройки':'расчёт V1'):'расчёт…')+(s.result?' · '+s.result.power.modelW.toFixed(2).replace('.',',')+' Вт':'')+(s.loading&&s.result?' · …':s.error&&s.result?' · предыдущий расчёт':'')}
+function levelFor(s,raw,i){const queued=s.loading?s.queuedEdits.findLast(e=>e[0]===i)?.[1]:undefined;return {v:queued??raw??0,label:queued===undefined&&raw===null?'—':(queued??raw??0)+'%'}}
+function manualBlocked(s){return !s.result||s.queuedEdits.length>=MAX_MANUAL_EDITS}
 function resultPanel(){
  const s=state(),levels=displayedLevels();
- return '<section class="manual"><div class="row"><h2>Каналы Aliot</h2>'+(src!==0?'<button id="edit" class="on" '+(!s.result||s.loading||s.error?'disabled':'')+' onclick="toggleManual()">'+(s.manual?'Вернуть расчёт':'Редактировать')+'</button>':'')+'</div><p class="hint" id="aliotPowerNote">Aliot 100 Вт · '+(src===0?'ручные уровни':s.result?(s.result.off?'источник выключен':s.result.powerStatus==='channel-saturation'?'Есть каналы на 100%; точная причина ограничения не установлена':s.result.powerStatus==='fit-limited'?'Ограничение текущего расчёта':s.result.powerStatus==='discrete-limit'?'Лимит дискретной настройки':'расчёт V1'):'расчёт…')+(s.result?' · '+s.result.power.modelW.toFixed(2).replace('.',',')+' Вт':'')+(s.loading&&s.result?' · пересчёт…':s.error&&s.result?' · предыдущий расчёт':'')+'</p>'+
- levels.map((raw,i)=>{const requested=s.loading?s.queuedEdits?.find(e=>e[0]===i)?.[1]:undefined;const v=requested??raw??0;return '<div class="channel" style="--k:'+kColors[i]+'"><b><i class="dot"></i>K'+(i+1)+'<small class="k-label">'+catalog.aliot.channels[i].peakNm+' нм</small></b>'+(s.manual?'<input type="range" min="0" max="100" step="1" value="'+v+'" aria-label="Aliot K'+(i+1)+'" style="--v:'+v+'%" oninput="previewLevel(this)" onchange="editLevel(this,'+i+')" '+(!s.result||s.loading?'disabled':'')+'>':'<div class="mock-level" id="meter'+i+'" style="--v:'+v+'%" role="img" aria-label="K'+(i+1)+': '+v+'%"></div>')+'<output id="lvl'+i+'">'+(requested!==undefined?v+'% (запрос)':raw===null?'—':v+'%')+'</output></div>'}).join('')+
+ return '<section class="manual"><div class="row"><h2>Каналы Aliot</h2>'+(src!==0?'<button id="edit" class="on" '+(!s.result||s.loading||s.error?'disabled':'')+' onclick="toggleManual()">'+(s.manual?'Вернуть расчёт':'Редактировать')+'</button>':'')+'</div><p class="hint" id="aliotPowerNote">'+esc(powerNote(s))+'</p>'+
+ levels.map((raw,i)=>{const {v,label}=levelFor(s,raw,i);return '<div class="channel" style="--k:'+kColors[i]+'"><b><i class="dot"></i>K'+(i+1)+'<small class="k-label">'+catalog.aliot.channels[i].peakNm+' нм</small></b>'+(s.manual?'<input type="range" min="0" max="100" step="1" value="'+v+'" aria-label="Aliot K'+(i+1)+'" style="--v:'+v+'%" oninput="previewLevel(this)" onpointerup="finishPreview(this)" onpointercancel="cancelPreview(this)" onchange="editLevel(this,'+i+')" '+(manualBlocked(s)?'disabled':'')+'>':'<div class="mock-level" id="meter'+i+'" style="--v:'+v+'%" role="img" aria-label="K'+(i+1)+': '+v+'%"></div>')+'<output id="lvl'+i+'">'+label+'</output></div>'}).join('')+
  '<button class="png" '+(!graphData()||s.loading||s.error?'disabled':'')+' onclick="savePNG()">Сохранить PNG</button></section>';
 }
 function toggleManual(){const s=state();if(s.loading||s.error)return;if(!s.manual){if(!s.result)return;s.levels=s.result.levels.slice()}s.manual=!s.manual;compute()}
-function previewLevel(el){el.style.setProperty('--v',el.value+'%');el.nextElementSibling.textContent=el.value+'% (запрос)'}
-function editLevel(el,i){if(!state().loading)compute([[i,+el.value]])}
+function previewLevel(el){el.dataset.dragging='1';el.style.setProperty('--v',el.value+'%');el.nextElementSibling.textContent=el.value+'%'}
+function finishPreview(el){setTimeout(()=>{if(el.dataset.dragging){delete el.dataset.dragging;if(el.isConnected)renderResult()}},0)}
+function cancelPreview(el){delete el.dataset.dragging;if(el.isConnected)renderResult()}
+function editLevel(el,i){delete el.dataset.dragging;const s=state();if(!manualBlocked(s))compute([[i,+el.value]]);else renderResult()}
 function refresh(){compute()}
-function renderResult(){$('#resultSlot').innerHTML=resultPanel();updateGraph()}
+function renderResult(){
+ const slot=$('#resultSlot'),s=state(),ranges=slot.querySelectorAll('.manual input[type=range]');
+ if(s.manual&&ranges.length===13){
+  // Do not replace live range nodes while a request or another finger drag is active.
+  const levels=displayedLevels();
+  ranges.forEach((el,i)=>{
+   const {v,label}=levelFor(s,levels[i],i);
+   el.disabled=manualBlocked(s);
+   if(!el.dataset.dragging){el.value=String(v);el.style.setProperty('--v',v+'%');el.nextElementSibling.textContent=label}
+  });
+  const edit=slot.querySelector('#edit');if(edit){edit.disabled=!s.result||s.loading||!!s.error;edit.textContent=s.manual?'Вернуть расчёт':'Редактировать'}
+  slot.querySelector('#aliotPowerNote').textContent=powerNote(s);
+  slot.querySelector('.png').disabled=!graphData()||s.loading||!!s.error;
+ }else slot.innerHTML=resultPanel();
+ updateGraph();
+}
 function toast(message){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.remove(),2600)}
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 async function exportAliotJSON(){const s=state(),session=sessionId;if(!s.result||s.loading||s.error)return;try{const f=await api('export',{levels:s.result.levels});if(session===sessionId)download(new Blob([JSON.stringify(f,null,2)],{type:'application/json'}),f.filename)}catch(e){if(session===sessionId&&e.name!=='AbortError'){if(e.status===401)disconnect(e.message);else toast(e.message)}}}
@@ -438,9 +467,9 @@ function draw(){
 }
 function login(message='',focus=false){
  $('#betaActions').hidden=true;
- $('main').innerHTML='<section class="beta-login"><h1>Подключение к Beta API</h1><p>Введите тестовый ключ владельца. Он используется в памяти этой вкладки и не сохраняется после её закрытия или перезагрузки.</p><form id="betaLogin" autocomplete="off"><label for="betaKey">Ключ Beta</label><input id="betaKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="on" type="submit">Подключиться</button></form><p class="beta-status" id="betaStatus" role="status"></p></section>';
+ $('main').innerHTML='<section class="beta-login"><h1>Подключение к Beta API</h1><p>Введите тестовый ключ владельца. Приложение держит его только в памяти вкладки. Для повторного входа можно использовать менеджер паролей браузера.</p><form id="betaLogin" method="post" autocomplete="on"><input type="text" name="username" autocomplete="username" value="aliot-beta" hidden><label for="betaKey">Ключ Beta</label><input id="betaKey" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required><button class="on" type="submit">Подключиться</button></form><p class="beta-status" id="betaStatus" role="status"></p></section>';
  $('#betaStatus').textContent=message;
- $('#betaLogin').addEventListener('submit',e=>{e.preventDefault();const input=$('#betaKey'),key=input.value.trim();input.value='';if(!key){$('#betaStatus').textContent='Введите ключ Beta.';return;}connect(key)});
+ $('#betaLogin').addEventListener('submit',e=>{e.preventDefault();const input=$('#betaKey'),key=input.value.trim();if(!key){$('#betaStatus').textContent='Введите ключ Beta.';return;}connect(key)});
  if(focus)$('#betaKey').focus();
 }
 function disconnect(message=''){
@@ -454,7 +483,7 @@ async function connect(key){
  if(location.origin!==UI_ORIGIN){login('Откройте тестовый интерфейс на разрешённом адресе GitHub Pages.',true);return;}
  sessionController?.abort();sessionController=new AbortController();const session=++sessionId;betaToken=key;
  $('#betaStatus').textContent='Подключение…';
- $('#betaKey').disabled=true;$('#betaLogin button').disabled=true;$('#betaActions').hidden=false;$('#betaActions .hint').textContent='Тестовый сервер · подключение…';
+ $('#betaKey').readOnly=true;$('#betaLogin button').disabled=true;$('#betaActions').hidden=false;$('#betaActions .hint').textContent='Тестовый сервер · подключение…';
  try{
   const data=await api('catalog');
   if(session!==sessionId)return;
