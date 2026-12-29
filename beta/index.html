@@ -98,7 +98,7 @@ const modelLabel=()=>ids[model],key=()=>src===1?ids[model]:sources[src];
 let src=1,model=0,visible=[true,true],states={},toastTimer;
 let catalog;
 const modelInfo=()=>catalog.radion.models.find(m=>m.id===modelLabel());
-function state(){return states[key()]??={source:src===1?modelInfo().manual.channels.map(()=>100):src===2?defaults.orphek.slice():src===3?defaults.ati.slice():[],adapt:0,manual:src===0,levels:catalog.aliot.defaultLevels.slice(),result:null,error:''}}
+function state(){return states[key()]??={source:src===1?modelInfo().manual.channels.map(()=>100):src===2?defaults.orphek.slice():src===3?defaults.ati.slice():[],adapt:0,manual:src===0,levels:catalog.aliot.defaultLevels.slice(),result:null,error:'',loading:false,queuedEdits:null}}
 function request(){const s=state();const q={requestedW:100,balance:s.adapt};if(src===1){q.source='radion';q.modelId=modelLabel();q.channels=Object.fromEntries(modelInfo().manual.channels.map((c,i)=>[c.id,s.source[i]]));}
 else if(src===2)Object.assign(q,{source:'orphek',channels:s.source.slice(0,6),bars:s.source.slice(6),barLengthCm:90});
 else if(src===3)Object.assign(q,{source:'ati',counts:s.source.slice()});
@@ -140,12 +140,12 @@ async function pump(){
  inFlight=true;const job=pending;pending=null;
  try{
   const result=await api('calculate',job.body);
-  if(job.id===latest){const s=state();s.result=result;s.levels=result.levels.slice();s.error='';renderResult()}
- }catch(e){if(job.id===latest&&e.name!=='AbortError'){if(e.status===401){disconnect(e.message)}else{const s=state();s.result=null;s.error=e.message;renderResult()}}}
+  if(job.id===latest){const s=state();s.result=result;s.levels=result.levels.slice();s.error='';s.loading=false;s.queuedEdits=null;renderResult()}
+ }catch(e){if(job.id===latest&&e.name!=='AbortError'){if(e.status===401){disconnect(e.message)}else{const s=state();s.error=e.message;s.loading=false;s.queuedEdits=null;renderResult()}}}
  finally{inFlight=false;pump()}
 }
 function compute(edits){
- const s=state(),id=++latest;clearTimeout(delay);pending=null;s.error='';s.result=null;
+ const s=state(),id=++latest;clearTimeout(delay);pending=null;s.error='';s.loading=true;s.queuedEdits=edits??null;
  const body={request:request()};if(s.manual)body.levels=s.levels.slice();if(edits)body.edits=edits;
  renderResult();
  delay=setTimeout(()=>{pending={id,body};pump()},150);
@@ -301,7 +301,7 @@ function updateGraph(){
  $('#axisNote').textContent=src===0?'Отн. интенсивность по мощности · 0–'+axisNumber(max)+(axis.expanded?' · расширена шкала':' · шкала по активному составу')+' · не PAR':'Доля энергии, %/нм · одинаковая площадь активных кривых (100%) · не сравнение яркости и не PAR';
  const s=state(),r=s.result,info=r?.sourceInfo;
  const note=info?(' · расчётная смесь · '+(info.validNm?.join('–')??'')+' нм'+(info.method==='hybrid_WW80'?' · белый оценочный':'')+(info.modelId==='G5_Blue'?' · данные XR30':'')):'';
- $('#chartStatus').textContent=s.error?'Ошибка: '+s.error:!a?'Расчёт на сервере…':(r?.off?'Источник выключен · ':'')+'Физический спектр Aliot · SDK V1'+note;
+ $('#chartStatus').textContent=s.error?'Ошибка: '+s.error+(a?' · предыдущий результат':''):s.loading?(a?'Пересчёт на сервере… · предыдущий результат':'Расчёт на сервере…'):!a?'Расчёт на сервере…':(r?.off?'Источник выключен · ':'')+'Физический спектр Aliot · SDK V1'+note;
  updateBands();
 }
 function bandData(){return state().result?.bands??null;}
@@ -319,18 +319,18 @@ function updateBands(){
 }
 function resultPanel(){
  const s=state(),levels=displayedLevels();
- return '<section class="manual"><div class="row"><h2>Каналы Aliot</h2>'+(src!==0?'<button id="edit" class="on" '+(!s.result?'disabled':'')+' onclick="toggleManual()">'+(s.manual?'Вернуть расчёт':'Редактировать')+'</button>':'')+'</div><p class="hint" id="aliotPowerNote">Aliot 100 Вт · '+(src===0?'ручные уровни':s.result?(s.result.off?'источник выключен':s.result.powerStatus==='channel-saturation'?'Есть каналы на 100%; точная причина ограничения не установлена':s.result.powerStatus==='fit-limited'?'Ограничение текущего расчёта':s.result.powerStatus==='discrete-limit'?'Лимит дискретной настройки':'расчёт V1'):'расчёт…')+(s.result?' · '+s.result.power.modelW.toFixed(2).replace('.',',')+' Вт':'')+'</p>'+
- levels.map((raw,i)=>{const v=raw??0;return '<div class="channel" style="--k:'+kColors[i]+'"><b><i class="dot"></i>K'+(i+1)+'<small class="k-label">'+catalog.aliot.channels[i].peakNm+' нм</small></b>'+(s.manual?'<input type="range" min="0" max="100" step="1" value="'+v+'" aria-label="Aliot K'+(i+1)+'" style="--v:'+v+'%" oninput="previewLevel(this)" onchange="editLevel(this,'+i+')" '+(!s.result?'disabled':'')+'>':'<div class="mock-level" id="meter'+i+'" style="--v:'+v+'%" role="img" aria-label="K'+(i+1)+': '+v+'%"></div>')+'<output id="lvl'+i+'">'+(raw===null?'—':v+'%')+'</output></div>'}).join('')+
- '<button class="png" '+(!graphData()?'disabled':'')+' onclick="savePNG()">Сохранить PNG</button></section>';
+ return '<section class="manual"><div class="row"><h2>Каналы Aliot</h2>'+(src!==0?'<button id="edit" class="on" '+(!s.result||s.loading||s.error?'disabled':'')+' onclick="toggleManual()">'+(s.manual?'Вернуть расчёт':'Редактировать')+'</button>':'')+'</div><p class="hint" id="aliotPowerNote">Aliot 100 Вт · '+(src===0?'ручные уровни':s.result?(s.result.off?'источник выключен':s.result.powerStatus==='channel-saturation'?'Есть каналы на 100%; точная причина ограничения не установлена':s.result.powerStatus==='fit-limited'?'Ограничение текущего расчёта':s.result.powerStatus==='discrete-limit'?'Лимит дискретной настройки':'расчёт V1'):'расчёт…')+(s.result?' · '+s.result.power.modelW.toFixed(2).replace('.',',')+' Вт':'')+(s.loading&&s.result?' · пересчёт…':s.error&&s.result?' · предыдущий расчёт':'')+'</p>'+
+ levels.map((raw,i)=>{const requested=s.loading?s.queuedEdits?.find(e=>e[0]===i)?.[1]:undefined;const v=requested??raw??0;return '<div class="channel" style="--k:'+kColors[i]+'"><b><i class="dot"></i>K'+(i+1)+'<small class="k-label">'+catalog.aliot.channels[i].peakNm+' нм</small></b>'+(s.manual?'<input type="range" min="0" max="100" step="1" value="'+v+'" aria-label="Aliot K'+(i+1)+'" style="--v:'+v+'%" oninput="previewLevel(this)" onchange="editLevel(this,'+i+')" '+(!s.result||s.loading?'disabled':'')+'>':'<div class="mock-level" id="meter'+i+'" style="--v:'+v+'%" role="img" aria-label="K'+(i+1)+': '+v+'%"></div>')+'<output id="lvl'+i+'">'+(requested!==undefined?v+'% (запрос)':raw===null?'—':v+'%')+'</output></div>'}).join('')+
+ '<button class="png" '+(!graphData()||s.loading||s.error?'disabled':'')+' onclick="savePNG()">Сохранить PNG</button></section>';
 }
-function toggleManual(){const s=state();if(!s.manual){if(!s.result)return;s.levels=s.result.levels.slice()}s.manual=!s.manual;compute()}
+function toggleManual(){const s=state();if(s.loading||s.error)return;if(!s.manual){if(!s.result)return;s.levels=s.result.levels.slice()}s.manual=!s.manual;compute()}
 function previewLevel(el){el.style.setProperty('--v',el.value+'%');el.nextElementSibling.textContent=el.value+'% (запрос)'}
-function editLevel(el,i){compute([[i,+el.value]])}
+function editLevel(el,i){if(!state().loading)compute([[i,+el.value]])}
 function refresh(){compute()}
 function renderResult(){$('#resultSlot').innerHTML=resultPanel();updateGraph()}
 function toast(message){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.remove(),2600)}
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
-async function exportAliotJSON(){const s=state(),session=sessionId;if(!s.result)return;try{const f=await api('export',{levels:s.result.levels});if(session===sessionId)download(new Blob([JSON.stringify(f,null,2)],{type:'application/json'}),f.filename)}catch(e){if(session===sessionId&&e.name!=='AbortError'){if(e.status===401)disconnect(e.message);else toast(e.message)}}}
+async function exportAliotJSON(){const s=state(),session=sessionId;if(!s.result||s.loading||s.error)return;try{const f=await api('export',{levels:s.result.levels});if(session===sessionId)download(new Blob([JSON.stringify(f,null,2)],{type:'application/json'}),f.filename)}catch(e){if(session===sessionId&&e.name!=='AbortError'){if(e.status===401)disconnect(e.message);else toast(e.message)}}}
 function spectrumCard(withLogo=true){
  const a=graphData(),b=bandData();if(!a||!b)return null;
  const s=state(),r=s.result,levels=displayedLevels().slice(),ref=src!==0,sourceName=src===1?'Radion XR15 '+models[model]:src===2?'Orphek Atlantik iCon':src===3?'ATI T5':'Свой спектр';
@@ -423,6 +423,7 @@ function previewPNG(data,name){
 }
 async function sharePNG(){try{if(pngFile&&navigator.share)await navigator.share({files:[pngFile],title:'Aliot Spectrum'})}catch(e){if(e.name!=='AbortError')toast('Не удалось поделиться; скачайте или откройте PNG.')}}
 function savePNG(){
+ if(state().loading||state().error)return;
  try{
   let card=spectrumCard();if(!card)return;
   let data;try{data=card.canvas.toDataURL('image/png');if(!data.startsWith('data:image/png;'))throw new Error('PNG unavailable')}catch(e){card=spectrumCard(false);data=card.canvas.toDataURL('image/png')}
