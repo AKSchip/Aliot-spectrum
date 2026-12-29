@@ -27,6 +27,10 @@ const apiPath=p=>new URL(p).pathname.startsWith(base.pathname)&&new URL(p).origi
 async function ready(page){
  await page.waitForFunction(()=>document.querySelector('#aliotLine')?.getAttribute('d')?.length>5&&document.querySelector('.png')&&!document.querySelector('.png').disabled,{},{timeout:45000});
  assert.ok(await page.locator('#bandsSlot tbody tr').count()>0,'spectral bands rendered');
+ assert.ok(await page.locator('#chartStatus').isHidden(),'no permanent text below graph');
+ assert.ok(await page.locator('#retryCalc').isHidden(),'retry only on actual error');
+ assert.match(await page.locator('#chartUnits').innerText(),/%\/нм|Отн\. интенсивность/);
+ assert.equal(await page.locator('.source-panel input[data-limit]').count(),0,'source slider not capped');
 }
 async function retry(page){await page.getByRole('button',{name:'Подключиться',exact:true}).click();}
 async function noPersistence(page){
@@ -51,7 +55,7 @@ async function noPersistence(page){
     await page.goto(uiOrigin+prefix+'index.html');
     await page.waitForFunction(()=>document.querySelector('#betaStatus')?.textContent.includes('ещё не обновлён'));
     assert.equal(await page.locator('a:has-text("Источники и методика")').getAttribute('href'),'./sources.html');
-    assert.equal(await page.locator('meta[name=aliot-release]').getAttribute('content'),'4.0.0-beta.3');
+    assert.equal(await page.locator('meta[name=aliot-release]').getAttribute('content'),'4.0.0-beta.4');
     await retry(page);await ready(page);await noPersistence(page);
 
     // Keep last confirmed spectrum and all channel levels during a slow request.
@@ -90,6 +94,7 @@ async function noPersistence(page){
     const manual=page.getByRole('slider',{name:'Aliot K1',exact:true});
     await manual.waitFor({state:'visible'});
     const manualOldPath=await page.locator('#aliotLine').getAttribute('d');
+    const oldCaps=await page.locator('.manual input[type=range]').evaluateAll(els=>els.map(el=>el.dataset.limit));
     await page.evaluate(()=>{window.heldK1=document.querySelector('[aria-label="Aliot K1"]')});
     let manualSeen,manualRelease;
     const manualStart=new Promise(resolve=>{manualSeen=resolve}),manualGate=new Promise(resolve=>{manualRelease=resolve});
@@ -107,6 +112,7 @@ async function noPersistence(page){
      await other.evaluate(el=>{el.value='18';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
      await manual.evaluate(el=>{el.value='7';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
      assert.equal(await manual.inputValue(),'7','newest requested K1 kept visible');
+     assert.deepEqual(await page.locator('.manual input[type=range]').evaluateAll(els=>els.map(el=>el.dataset.limit)),oldCaps,'pending red caps remain confirmed');
      assert.equal(await other.inputValue(),'18','requested K2 kept visible');
      assert.equal(await page.evaluate(()=>window.heldK1===document.querySelector('[aria-label="Aliot K1"]')),true,'input DOM not replaced');
      assert.ok(await page.locator('.png').isDisabled());
@@ -117,12 +123,30 @@ async function noPersistence(page){
     assert.ok(finalData.power.modelW<=98.000001&&finalData.power.tableW<=98.000001,'server power constraints unchanged');
     const confirmed=await page.locator('.manual input[type=range]').evaluateAll(els=>els.map(el=>Number(el.value)));
     assert.deepEqual(confirmed,finalData.levels,'UI reflects authoritative final result');
+    assert.deepEqual(await page.locator('.manual input[type=range]').evaluateAll(els=>els.map(el=>Number(el.dataset.limit))),finalData.channelLimits,'caps exactly match server response');
     // Existing preview works and exposes a real PNG, including on mobile.
     await page.getByRole('button',{name:'Сохранить PNG'}).click();
     await page.locator('#pngPreview').waitFor({state:'visible'});
     assert.ok((await page.locator('#pngImage').getAttribute('src')).startsWith('data:image/png;base64,'));
     await page.getByRole('button',{name:'Закрыть',exact:true}).click();
     await noPersistence(page);
+    // Saturation creates red zones; zeroing the channels releases them. Every
+    // request still passes through the real ordered manual edit queue.
+    async function setAll(v){
+     const response=page.waitForResponse(r=>apiPath(r.url())&&r.url().endsWith('/calculate')&&r.ok()&&r.request().postDataJSON()?.edits?.length===13);
+     await page.locator('.manual input[type=range]').evaluateAll((els,v)=>els.forEach(el=>{el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}),v);
+     const result=await (await response).json();await ready(page);
+     const visual=await page.locator('.manual input[type=range]').evaluateAll(els=>els.map(el=>({cap:Number(el.dataset.limit),style:getComputedStyle(el).backgroundImage,within:el.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth+1})));
+     assert.deepEqual(visual.map(x=>x.cap),result.channelLimits);
+     assert.ok(visual.every(x=>x.within),'slider rails remain inside viewport');
+     for(const el of visual){const red=/rgb\(226, 81, 94\)|#e2515e/.test(el.style);assert.equal(red,el.cap<100,'red gradient only for cap below 100');if(red)assert.ok(el.style.includes(el.cap+'%'),'red starts at server cap')}
+     return result.channelLimits;
+    }
+    const saturated=await setAll(100);
+    assert.ok(saturated.some(v=>v<100),'power budget creates unavailable red zone');
+    const released=await setAll(0);
+    assert.notDeepEqual(released,saturated,'red caps update after server-confirmed edits');
+    assert.ok(released.every(v=>v===100),'all-off leaves full available channel caps');
     // Abort an obsolete calculation at disconnect, then reauthenticate without reload.
     let intercepted;
     const held=new Promise(resolve=>{intercepted=resolve});

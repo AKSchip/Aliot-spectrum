@@ -21,6 +21,14 @@ const reply=(data,status=200)=>({ok:status>=200&&status<300,status,json:async()=
 const apiOrigin='https://179.254.92.102/beta/api/v1/';
 (async()=>{
  assert.equal(requests.length,0);
+ assert.equal(run("channelCap({result:null},0)"),null);
+ assert.equal(run("channelCap({result:{channelLimits:Array(13).fill(0)}},0)"),0);
+ assert.equal(run("channelCap({result:{channelLimits:Array(13).fill(100)}},0)"),100);
+ assert.equal(run("channelCap({result:{channelLimits:Array(13).fill(101)}},0)"),null);
+ assert.equal(run("capGradient(20,null)"),'');
+ assert.equal(run("capGradient(20,100)"),'');
+ assert.match(run("capGradient(95,22)"),/#e2515e 22%/);
+ assert.match(run("capGradient(0,0)"),/#e2515e 0%/);
  assert.equal(document.querySelector('#betaActions').hidden,true);
  assert.ok(!document.querySelector('main').innerHTML.includes('type="password"'));
  assert.ok(!/localStorage|sessionStorage|document\.cookie|indexedDB|Authorization|betaToken/.test(script));
