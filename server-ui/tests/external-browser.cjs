@@ -68,6 +68,7 @@ async function noPersistence(page){
 
     // Keep last confirmed spectrum and all channel levels during a slow request.
     const oldPath=await page.locator('#aliotLine').getAttribute('d');
+    const oldTarget=await page.locator('#targetLine').getAttribute('d');
     const oldLevels=await page.locator('[id^="lvl"]').allTextContents();
     const oldBands=await page.locator('#bandsSlot tbody').innerText();
     let sawRequest, releaseRequest;
@@ -84,7 +85,7 @@ async function noPersistence(page){
       assert.match(await page.locator('#chartStatus').innerText(),/Пересчёт.*предыдущий результат/);
     }finally{releaseRequest();await page.unroute(base.href+'calculate')}
     await ready(page);
-    assert.notEqual(await page.locator('#aliotLine').getAttribute('d'),oldPath,'new spectrum eventually rendered');
+    assert.notEqual(await page.locator('#targetLine').getAttribute('d'),oldTarget,'new target spectrum eventually rendered');
     await page.locator('.source-panel input[type=range]').first().fill('100');
     await ready(page);
     const tabs=page.locator('.source-panel > .tabs');
