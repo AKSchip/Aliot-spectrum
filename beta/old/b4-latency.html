@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aliot — задержка API</title><style>
+body{max-width:480px;margin:24px auto;padding:0 16px;background:#111b28;color:#eef3ff;font:16px system-ui,sans-serif}button{background:#234a74;color:white;border:0;padding:12px 18px;border-radius:10px;font:inherit}button:disabled{opacity:.5}pre{white-space:pre-wrap;background:#1a293b;padding:15px;border-radius:10px;font:15px system-ui,sans-serif;line-height:1.6}small{color:#a7bed7}
+</style><h1>Проверка задержки Aliot</h1><p>Четыре расчёта через тот же HTTPS API, что использует калькулятор. Без ключа и без изменения настроек светильника.</p><button id="start">Проверить</button><pre id="result">После проверки здесь появится время каждого ответа.</pre><small>Локальный замер на VPS: 5,6–8,7 мс. Время ниже включает сеть, HTTPS, сервер и чтение ответа.</small><script>
+const base='https://179.254.92.102/beta/api/v1/';
+const s=document.getElementById('start'),o=document.getElementById('result');
+const levels=[8,58,66,100,17,36,60,34,100,87,55,38,12];
+const body={request:{source:'aliot',requestedW:100,balance:0},levels};
+async function measure(){
+ s.disabled=true;o.textContent='';const results=[];
+ try{for(let i=0;i<4;i++){
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);
+  let header,done,parsed,bytes;
+  try{
+   const t=performance.now();const r=await fetch(base+'calculate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(i===3?{...body,edits:[[7,33]]}:body),signal:controller.signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});header=performance.now()-t;
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   const raw=await r.text();done=performance.now()-t;const v=JSON.parse(raw);parsed=performance.now()-t;bytes=new TextEncoder().encode(raw).length;
+   if(!Array.isArray(v.channelLimits)||v.channelLimits.length!==13)throw new Error('Нет 13 ограничений Beta.4');
+  }finally{clearTimeout(timer)}
+  results.push(parsed);o.textContent+=(''+(i+1)+'. '+(i===3?'Ручная правка':'Расчёт')+': '+Math.round(parsed)+' мс (до заголовков '+Math.round(header)+', тело '+Math.round(done-header)+', JSON '+(parsed-done).toFixed(1)+', '+Math.round(bytes/1024)+' КБ)\n');
+ }
+ const warm=results.slice(1).sort((a,b)=>a-b);o.textContent+='\nМедиана повторных: '+Math.round(warm[1])+' мс.\nПришли этот результат SchipGPT.';
+ }catch(e){o.textContent+='\nОшибка: '+(e.name==='AbortError'?'тайм-аут':e.message)}finally{s.disabled=false}
+}
+s.addEventListener('click',measure);
+</script></html>
