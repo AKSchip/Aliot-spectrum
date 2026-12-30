@@ -18,8 +18,8 @@ async function run(core,opts={}){
   set(()=>{const levels=body.levels?.slice()??Array(13).fill(0);for(const [i,v] of body.edits??[])levels[i]=v;const datum={levels,channelLimits:Array(13).fill(100),request:body.request};resolve({ok:status===200,status,json:async()=>datum})},lat);
   options.signal.addEventListener('abort',()=>{entry.aborted=true;if(!opts.ignoreAbort)reject(new AbortErr('aborted','AbortError'))})
  });
- const fn=new Function('AbortController','DOMException','performance','setTimeout','clearTimeout','fetch','API_BASE','state','request','renderResult','disconnect',core+'\nsessionController=new AbortController();return {compute,api,stop:()=>{sessionId++;sessionController.abort();latest++;clearTimeout(delay);pending=null;}};');
- const api=fn(Ctrl,AbortErr,{now:()=>now},set,clear,mkFetch,'https://example.test/',()=>s,()=>({...req}),()=>{if(!s.loading&&s.result)rendered.push({at:now,levels:s.result.levels.slice(),error:s.error,source:s.result.request?.source})},m=>{disconnected.push(m)});
+ const fn=new Function('AbortController','DOMException','performance','setTimeout','clearTimeout','fetch','API_BASE','state','request','renderResult','disconnect','src',core+'\nsessionController=new AbortController();return {compute,api,stop:()=>{sessionId++;sessionController.abort();latest++;clearTimeout(delay);pending=null;}};');
+ const api=fn(Ctrl,AbortErr,{now:()=>now},set,clear,mkFetch,'https://example.test/',()=>s,()=>({...req}),()=>{if(!s.loading&&s.result)rendered.push({at:now,levels:s.result.levels.slice(),error:s.error,source:s.result.request?.source})},m=>{disconnected.push(m)},1);
  async function flush(){for(let i=0;i<12;i++)await Promise.resolve()}
  async function advance(to){while(true){const events=[...timers.entries()].filter(([,e])=>e.at<=to).sort((x,y)=>x[1].at-y[1].at||x[0]-y[0]);if(!events.length)break;const [k,e]=events[0];timers.delete(k);now=e.at;e.cb();await flush()}now=to;await flush()}
  for(const [at,edit,source] of opts.events??[[0,[0,10]],[120,[1,20]],[250,[2,30]],[600,[3,40]]]){await advance(at);if(source)req={...req,source};api.compute(edit?[edit]:undefined);await flush()}
