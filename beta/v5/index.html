@@ -115,7 +115,6 @@ else if(src===4)Object.assign(q,{source:'beams',modelId:catalog.beams.id,channel
 else q.source='aliot';return q}
 // Production fixture is deliberately fixed; never accept an API URL from the user, URL or storage.
 const API_BASE='https://179.254.92.102/beta/api/v1/';
-const UI_ORIGIN='https://akschip.github.io';
 let sessionController=null,sessionId=0;
 let latest=0,active=null,pending=null,delay,pumpTimer;
 const MIN_CALC_GAP_MS=250;let lastCalcStart=-Infinity;
@@ -551,8 +550,7 @@ function disconnect(message=''){
  login(message||'Подключение отключено.',!!message);
 }
 async function connect(){
- // Exact Pages origin; the local test fixture replaces this build-time constant.
- if(location.origin!==UI_ORIGIN){login('Откройте тестовый интерфейс на разрешённом адресе GitHub Pages.');return;}
+ // The API decides browser access; no origin or token is embedded in the UI.
  sessionController?.abort();sessionController=new AbortController();const session=++sessionId;
  $('#betaStatus').textContent='Подключение…';
  $('#betaRetry').disabled=true;$('#betaActions').hidden=false;$('#betaActions .hint').textContent='Тестовый сервер · подключение…';
@@ -561,8 +559,8 @@ async function connect(){
   if(session!==sessionId)return;
   if(data.apiVersion!==1||data.version!=='4.0.0')throw new Error('Несовместимая версия SDK');
   const release=data.releaseVersion,hasNew=data.commonMetrics==='equal-area-common-v1'&&data.beams?.id==='MAX';
-  if(release==='4.0.0-beta.5'? !hasNew : (release!==undefined&&release!=='4.0.0-beta.4')||data.commonMetrics!==undefined||data.beams!==undefined)throw new Error('Несовместимый выпуск Beta');
-  catalog=data;$('#betaActions .hint').textContent=release==='4.0.0-beta.5'?'Тестовый сервер · 4.0.0-beta.5':'Тестовый сервер прежнего выпуска · совместимость Beta.4 (4 вкладки)';draw();
+  if(['4.0.0-beta.5','4.0.0-beta.6'].includes(release)? !hasNew : (release!==undefined&&release!=='4.0.0-beta.4')||data.commonMetrics!==undefined||data.beams!==undefined)throw new Error('Несовместимый выпуск Beta');
+  catalog=data;$('#betaActions .hint').textContent=['4.0.0-beta.5','4.0.0-beta.6'].includes(release)?'Тестовый сервер · '+release:'Тестовый сервер прежнего выпуска · совместимость Beta.4 (4 вкладки)';draw();
  }catch(e){if(session===sessionId)disconnect(e.message)}
 }
 $('#betaDisconnect').addEventListener('click',()=>disconnect());
