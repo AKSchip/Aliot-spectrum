@@ -55,10 +55,16 @@ main{padding-bottom:36px}
 .fixture-schematic .schematic-key{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;font-size:11px;color:#b8c8dd}
 .schematic-key .chip{display:inline-flex;align-items:center;gap:5px;background:#18263b;padding:4px 7px;border-radius:7px;white-space:nowrap}
 .schematic-key i{height:8px;width:8px;border-radius:2px;display:inline-block}
-.band-section{margin-top:0}.band-section summary{font-weight:650;font-size:15px}.band-section .hint{line-height:1.4;margin:10px 0 4px;white-space:normal}
-.band-section table{margin-top:6px;font-size:13px}.band-section th,.band-section td{padding:9px 2px}.band-section th:last-child,.band-section td:last-child{color:inherit}
-.band-section td.aliot{color:var(--c);font-weight:550}.band-section .delta{color:#b5c5db}
-.band-section table th{font-size:12px}.band-section .band-wait{padding:12px 2px;color:var(--dim)}
+.band-section{margin-top:0}.band-section .hint{line-height:1.4;margin:10px 0 4px;white-space:normal}
+.band-section table{margin:0;font-size:13px}.band-section th,.band-section td{padding:9px 2px}
+.zone-table{table-layout:fixed}.zone-table th{font-size:12px;font-weight:650;line-height:1.15;vertical-align:middle}.zone-table .zone-title{width:48%;font-size:15px;color:#edf3fc}.zone-table.solo .zone-title{width:70%}
+.zone-table .zone-title small{display:block;font-size:11px;font-weight:400;margin-top:3px;line-height:1.1;color:var(--dim)}
+.zone-table th.target,.zone-table td.target,.zone-tail th.target,.zone-tail td.target{color:#ffca92}.zone-table th.aliot,.zone-table td.aliot,.zone-tail th.aliot,.zone-tail td.aliot{color:var(--c)}
+.zone-table th:not(:first-child){overflow-wrap:anywhere}.zone-table td.target,.zone-table td.aliot{font-weight:650;font-size:14px;white-space:nowrap}
+.zone-table .zone-label{display:flex;gap:9px;align-items:center}.zone-table .zone-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--zone-color)}
+.zone-table .zone-name{display:block;line-height:1.25;font-weight:650;color:#edf3fc;overflow-wrap:normal}.zone-table .zone-range{display:block;color:var(--dim);font-size:11px;line-height:1.2;margin-top:3px;white-space:nowrap}
+.zone-table tbody tr:last-child td{border-bottom:0}.zone-tail{border-top:1px solid var(--line);margin-top:8px;padding-top:9px}.zone-tail summary{font-size:12px;font-weight:550;color:var(--dim)}.zone-tail table{margin-top:5px;font-size:12px}.zone-tail th{font-size:11px}.zone-tail td,.zone-tail th{overflow-wrap:anywhere}
+.band-section .band-wait{padding:12px 2px;color:var(--dim)}.band-section .zone-wait-title{font-size:15px;font-weight:650}#aliotPowerNote:empty{display:none}
 @media(max-width:850px){.fixture-schematic{margin:10px 0;padding:7px}.fixture-schematic svg{max-height:230px}.band-section table{font-size:12px}.band-section th,.band-section td{padding:8px 1px}}
 .k-label{display:block;color:var(--dim);font-size:10px;font-weight:400}.png-preview{position:fixed;inset:0;z-index:20;background:#000b;display:grid;place-items:center;padding:12px;overflow:auto}.png-preview[hidden]{display:none}.png-preview article{width:min(100%,520px);max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #52677e;background:#141e2e;border-radius:16px;padding:16px}.png-preview h2{margin:0}.png-preview img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;background:#0b111c;margin:12px 0;user-select:auto;-webkit-touch-callout:default}.png-preview .row{justify-content:flex-start;flex-wrap:wrap}.png-preview a{display:inline-flex;align-items:center;justify-content:center;border:1px solid #436b72;border-radius:10px;background:#223e48;color:#8de4df;padding:11px 13px;text-decoration:none;font-weight:600}.png-preview .hint{margin:6px 0}
 
@@ -343,19 +349,20 @@ function updateGraph(){
 }
 function bandData(){const r=state().result;return r?.common?.bands??r?.bands??null;}
 function compareData(){const r=state().result;return r?.common?.comparison??r?.comparison??null;}
+function zoneFor(hi){return hi<=400?['УФ','#ba7bff']:hi<=430?['Фиолетовый','#9d85ff']:hi<=490?['Синий','#64a4f5']:hi<=600?['Зелёно-жёлтый','#6cd9ab']:hi<=700?['Красный','#ff9e80']:['Дальний красный','#eb7187']}
 function updateBands(){
- const slot=$('#bandsSlot');if(!slot)return;const b=bandData(),wasOpen=slot.querySelector('details')?.open??true;
- const fmt=(v,pct=true)=>Number.isFinite(v)?(Math.abs(v)<.05?0:v).toFixed(1)+(pct?'%':''):'—';
- const delta=v=>Number.isFinite(v)?(v>=.05?'+':'')+fmt(v,false):'—';
- const title=shortSource();
- let html='<details '+(wasOpen?'open':'')+'><summary>Спектральные диапазоны</summary><p class="hint">Доли энергии по физической модели V1'+(b?' · '+b.window+' нм':'')+(state().result?.common?' · 100% площади общего окна':'')+'.</p>';
- if(!b){if(state().error)html+='<div class="band-wait">Нет результата</div>';}
- else{html+='<table><thead><tr><th>Диапазон, нм</th>'+(src===0?'':'<th>'+title+'</th>')+'<th>Aliot</th>'+(src===0?'':'<th>Δ, п.п.</th>')+'</tr></thead><tbody>';
- for(let i=0;i<b.edges.length-1;i++)html+='<tr><td>'+b.edges[i]+'–'+b.edges[i+1]+'</td>'+(src===0?'':'<td>'+(b.targetActive?fmt(b.target[i]):'—')+'</td>')+'<td class="aliot">'+(b.aliotActive?fmt(b.aliot[i]):'—')+'</td>'+(src===0?'':'<td class="delta">'+delta(b.delta?.[i])+'</td>')+'</tr>';
- html+='</tbody></table>';const tails=state().result?.common?.additional;if(tails){const cell=t=>!t?.coveredNm||!Number.isFinite(t.percentOfObserved)?'Нет данных':fmt(t.percentOfObserved)+(t.complete?'':' · '+t.coveredNm.join('–')+' нм');html+='<p class="hint">За пределами общего окна: доля от всей известной кривой каждого источника (не от 380–700 нм). Неполное покрытие указано отдельно.</p><table><thead><tr><th>Участок, нм</th>'+(src===0?'':'<th>'+esc(title)+'</th>')+'<th>Aliot</th></tr></thead><tbody>'+[['nearUV','350–380'],['farRed','700–780']].map(([k,label])=>'<tr><td>'+label+'</td>'+(src===0?'':'<td>'+esc(cell(tails.target?.[k]))+'</td>')+'<td>'+esc(cell(tails.aliot?.[k]))+'</td></tr>').join('')+'</tbody></table>'}}
- slot.innerHTML=html+'</details>';
+ const slot=$('#bandsSlot');if(!slot)return;const b=bandData(),tailOpen=slot.querySelector('.zone-tail')?.open??false;
+ const fmt=v=>Number.isFinite(v)?(Math.abs(v)<.05?0:v).toFixed(1)+'%':'—';
+ const title=shortSource(),ref=src!==0;
+ if(!b){slot.innerHTML='<div class="zone-wait-title">Доли по зонам</div>'+(state().error?'<div class="band-wait">Нет результата</div>':'');return}
+ let html='<table class="zone-table '+(ref?'':'solo')+'" aria-label="Доли энергии, окно '+esc(b.window)+' нм"><thead><tr><th scope="col" class="zone-title">Доли по зонам<small>Энергия, %</small></th>'+(ref?'<th scope="col" class="target">'+esc(title)+'</th>':'')+'<th scope="col" class="aliot">Aliot</th></tr></thead><tbody>';
+ for(let i=0;i<b.edges.length-1;i++){const lo=b.edges[i],hi=b.edges[i+1],zone=zoneFor(hi);html+='<tr><td><span class="zone-label"><i class="zone-dot" aria-hidden="true" style="--zone-color:'+zone[1]+'"></i><span><b class="zone-name">'+esc(zone[0])+'</b><span class="zone-range">'+lo+'–'+hi+' нм</span></span></span></td>'+(ref?'<td class="target">'+(b.targetActive?fmt(b.target[i]):'—')+'</td>':'')+'<td class="aliot">'+(b.aliotActive?fmt(b.aliot[i]):'—')+'</td></tr>'}
+ html+='</tbody></table>';
+ const tails=state().result?.common?.additional;
+ if(tails){const cell=t=>!t?.coveredNm||!Number.isFinite(t.percentOfObserved)?'Нет данных':fmt(t.percentOfObserved)+(t.complete?'':' · '+t.coveredNm.join('–')+' нм');html+='<details class="zone-tail" '+(tailOpen?'open':'')+'><summary>Доли за пределами общего окна</summary><p class="hint">Основная таблица: 100% площади общего окна 380–700 нм. Здесь другой знаменатель — вся известная кривая каждого источника; неполное покрытие указано отдельно.</p><table><thead><tr><th>Участок, нм</th>'+(ref?'<th class="target">'+esc(title)+'</th>':'')+'<th class="aliot">Aliot</th></tr></thead><tbody>'+[['nearUV','350–380'],['farRed','700–780']].map(([k,label])=>'<tr><td>'+label+'</td>'+(ref?'<td class="target">'+esc(cell(tails.target?.[k]))+'</td>':'')+'<td class="aliot">'+esc(cell(tails.aliot?.[k]))+'</td></tr>').join('')+'</tbody></table></details>'}
+ slot.innerHTML=html;
 }
-function powerNote(s){return 'Aliot 100 Вт'+(src===0?' · ручные уровни':s.result?' · '+(s.result.off?'источник выключен':s.result.powerStatus==='channel-saturation'?'Есть каналы на 100%; точная причина ограничения не установлена':s.result.powerStatus==='fit-limited'?'Ограничение текущего расчёта':s.result.powerStatus==='discrete-limit'?'Лимит дискретной настройки':'расчёт V1'):'')+(s.result?' · '+s.result.power.modelW.toFixed(2).replace('.',',')+' Вт':'')+(s.error&&s.result?' · предыдущий расчёт':'')}
+function powerNote(s){return s.result?'Мощность Aliot: '+s.result.power.modelW.toFixed(2).replace('.',',')+' Вт'+(s.error?' · предыдущий расчёт':''):''}
 // Limits are returned only by the server. During pending edits use the last
 // confirmed result; the handle stays within that confirmed cap. The server
 // still decides final levels when several queued changes affect the budget.
@@ -438,11 +445,10 @@ function spectrumCard(withLogo=true){
  const gold='#ffca92',cyan='#78e5ef',white='#eff5ff',dim='#9eb0c5',bg='#0a1320',panel='#122031',rule='#2c4056';
  const fmt=(v,n=1)=>Number.isFinite(v)?(Math.abs(v)<.00001?0:v).toFixed(n).replace('.',','):'—';
  const pct=v=>Number.isFinite(v)?fmt(v,2)+'%':'—';
- const delta=v=>Number.isFinite(v)?(v>=.005?'+':'')+fmt(Math.abs(v)<.005?0:v,2):'—';
  const chips=src===1?modelInfo().manual.channels.map((ch,i)=>[ch.name,s.source[i]+'%',radixColors[ch.id]||cyan]):src===2?catalog.orphek.order.map((ch,i)=>['CH'+(i+1),s.source[i]+'%',orphekColors[i]]):src===3?lamps.map((name,i)=>[name,s.source[atiIndex[i]]+' шт.',lampTypes[atiIndex[i]].c]):src===4?catalog.beams.channels.map((ch,i)=>[ch.id,s.source[i]+'%',ch.color]):[];
  const extra=src===2?'OR3 90 см: Blue Sky ×'+s.source[6]+'  ·  Blue Plus ×'+s.source[7]:src===1?evidence().badge+' · адаптированный V1':src===3?'Формы: измерения 2015 г. / Purple Plus — каталог':src===4?'Экспериментальная реконструкция · TruePower не подтверждён':'';
  const sourceH=ref?89+Math.ceil(chips.length/(src===2?6:src===3?4:5))*73+(extra?34:0):0;
- const cols=src===2?6:src===3?4:5,W=900,chartY=82+(ref?sourceH+18:0),chartH=411,channelY=chartY+chartH+18,channelH=304,bandsY=channelY+channelH+18,bandsH=78+(b.edges.length-1)*34,H=bandsY+bandsH+60;
+ const cols=src===2?6:src===3?4:5,W=900,chartY=82+(ref?sourceH+18:0),chartH=411,channelY=chartY+chartH+18,channelH=304,bandsY=channelY+channelH+18,bandsH=86+(b.edges.length-1)*48,H=bandsY+bandsH+60;
  const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);
  const rect=(xx,yy,w,h,color,rad=0)=>{x.fillStyle=color;x.beginPath();if(rad&&x.roundRect)x.roundRect(xx,yy,w,h,rad);else x.rect(xx,yy,w,h);x.fill()};
  const txt=(t,xx,yy,size=18,color=white,weight=500,align='left',max=undefined)=>{
@@ -482,16 +488,16 @@ function spectrumCard(withLogo=true){
  metrics.forEach(([label,value],i)=>{const xx=46+i*273;txt(label,xx,chartY+350,17,dim);txt(value,xx,chartY+383,29,i===0?cyan:white,650)});
  card(channelY,channelH);txt('Каналы Aliot',46,channelY+38,24,white,600);
  levels.forEach((p,i)=>{const xx=i<7?46:465,yy=channelY+75+(i%7)*33;txt('K'+(i+1),xx,yy,17,white,650);txt(catalog.aliot.channels[i].peakNm+' нм',xx+52,yy,16,dim);rect(xx+139,yy-12,175,10,'#2d4055',5);if(p)rect(xx+139,yy-12,175*p/100,10,kColors[i],5);txt(p+'%',xx+378,yy,17,white,600,'right')});
- card(bandsY,bandsH);txt(r.common?'Диапазоны · 380–700 нм':'Диапазоны, нм',46,bandsY+37,23,white,600);
- if(ref)txt(short,543,bandsY+36,17,gold,550,'right');txt('Aliot',708,bandsY+36,17,cyan,550,'right');if(ref)txt('Δ, п. п.',854,bandsY+36,17,dim,550,'right');
+ card(bandsY,bandsH);txt('Доли по зонам',46,bandsY+35,23,white,650);txt('Энергия, % · '+b.window+' нм',46,bandsY+54,13,dim,500);
+ if(ref)txt(short,630,bandsY+37,17,gold,650,'right',175);txt('Aliot',854,bandsY+37,17,cyan,650,'right');
+ line(46,bandsY+64,854,bandsY+64);
  for(let i=0;i<b.edges.length-1;i++){
-  const lo=b.edges[i],hi=b.edges[i+1],yy=bandsY+72+i*34;
-  const zone=hi<=400?['УФ','#ba7bff']:hi<=430?['Фиолетовый','#9d85ff']:hi<=490?['Синий','#64a4f5']:hi<=600?['Зелёно-жёлтый','#6cd9ab']:hi<=700?['Красный','#ff9e80']:['Дальний красный','#eb7187'];
-  rect(46,yy-12,11,11,zone[1],5);
-  txt(lo+'–'+hi,69,yy,17,white);txt(zone[0],205,yy,16,dim,'500','left',185);
-  if(ref)txt(b.targetActive?pct(b.target[i]):'—',543,yy,17,white,500,'right');
-  txt(b.aliotActive?pct(b.aliot[i]):'—',708,yy,17,white,500,'right');
-  if(ref)txt(delta(b.delta?.[i]),854,yy,17,white,500,'right');
+  const lo=b.edges[i],hi=b.edges[i+1],yy=bandsY+85+i*48,zone=zoneFor(hi);
+  rect(46,yy-10,11,11,zone[1],6);
+  txt(zone[0],69,yy,17,white,650,'left',275);txt(lo+'–'+hi+' нм',69,yy+18,13,dim,500);
+  if(ref)txt(b.targetActive?pct(b.target[i]):'—',630,yy+5,18,gold,650,'right');
+  txt(b.aliotActive?pct(b.aliot[i]):'—',854,yy+5,18,cyan,650,'right');
+  if(i<b.edges.length-2)line(46,yy+27,854,yy+27);
  }
  txt(ref?(r.common?'Форма спектра V1 · 380–700 нм · не яркость и не PAR':'Физический спектр V1 · равная площадь · не яркость и не PAR'):'Физический спектр V1 · шкала по активному составу · не PAR',24,H-22,14,dim,450,'left',650);
  txt('SDK V1',875,H-22,14,dim,450,'right');
