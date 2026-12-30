@@ -92,7 +92,6 @@ const radionEvidence={
  G5_Pro:{badge:'Измерения XR15 · контрольный пресет RN',detail:'Формы и относительные веса оценены по опубликованным спектрам. Проверен отдельный пресет RN; альтернативные поканальные PAR-данные расходятся, но уровни регуляторов не уточнены. Абсолютная точность не подтверждена.',links:[['Спектры XR15 / RN','https://recifalnews.fr/2024/11/ecotech-radion-g5-complete-review/'],['Альтернативные PAR-данные','https://www.danireef.com/2021/01/20/radion-xr15-g5-pro-la-recensione-nel-danireef-lab-perfetta-per-nanoreef/2/']]}
 };
 const evidence=()=>radionEvidence[modelLabel()];
-function evidencePanel(){const e=evidence();return '<div style="margin:10px 0 14px;padding:10px 12px;border-radius:10px;border:1px solid #31405a;background:#101a29"><b style="font-size:.88rem;color:'+(modelLabel()==='G6_Pro'?'#ffca92':'#78e5ef')+'">'+esc(e.badge)+'</b><details style="margin-top:7px"><summary class="hint">Данные и ограничения</summary><p class="hint">'+esc(e.detail)+'</p>'+e.links.map(([label,url])=>'<p class="hint"><a style="color:#78e5ef" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a></p>').join('')+'</details></div>'}
 
 const ids=['G6_Blue','G6_Pro','G5_Blue','G5_Pro'];
 const lamps=['Blue Plus','Coral Plus','Purple Plus','Aquablue Special','True Actinic'];
@@ -253,18 +252,15 @@ function sourcePanel(){
  const s=state();
  let html='<section class="source-panel">'+tabs(availableSources(),src,'change');
  if(src===1){
-  html+='<div class="group">'+tabs(models,model,'choose')+'</div>'+photo()+evidencePanel();
+  html+='<div class="group">'+tabs(models,model,'choose')+'</div>'+photo();
   html+='<h2>Каналы источника</h2>'+modelInfo().manual.channels.map((c,i)=>range(c.name,i,s.source[i],radixColors[c.id]||'#686fff','slide',c.id)).join('');
-  html+='<p id="radionNote" class="hint">Расчётная смесь · адаптированный алгоритм V1; линейная оценка каналов Radion. Совпадение со спектром реального светильника зависит от исходных данных.</p>';
  }else if(src===2){
   html+=photo()+'<h2>Каналы источника</h2>'+catalog.orphek.order.map((c,i)=>range('CH'+(i+1),i,s.source[i],orphekColors[i],'slide','CH'+(i+1))).join('');
-  html+='<div class="cut"><h2>Дополнительные бары</h2><p class="hint" style="margin:4px 0 6px">Расчётная модель OR3 · 90 см</p>'+count('OR3 Blue Sky',6)+count('OR3 Blue Plus',7)+'</div>';
+  html+='<div class="cut"><h2>Дополнительные бары</h2>'+count('OR3 Blue Sky',6)+count('OR3 Blue Plus',7)+'</div>';
  }else if(src===3){
   html+=photo()+'<h2>Состав ламп</h2>'+lamps.map((name,i)=>count(name,atiIndex[i])).join('');
-  const atiLamps=catalog.ati.lamps.filter(l=>l.available&&l.sourceUrl);
-  if(atiLamps.length)html+='<details class="hint"><summary>Данные и ограничения ATI</summary><p>Четыре лампы: независимые измерения 2015 г. Purple Plus: график производителя. Относительный вклад ламп оценочный, не измерение абсолютной мощности или PAR.</p>'+atiLamps.map(l=>'<p><a style="color:#78e5ef" href="'+esc(l.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(l.name)+' · каталог</a></p>'+(l.researchSource?'<p><a style="color:#78e5ef" href="'+esc(l.researchSource)+'" target="_blank" rel="noopener noreferrer">Измерения '+esc(l.name)+'</a></p>':'')).join('')+'</details>';
  }else if(src===4){
-  html+=photo()+'<div style="margin:10px 0 14px;padding:10px 12px;border-radius:10px;border:1px solid #31405a;background:#101a29"><b style="font-size:.88rem;color:#ffca92">Расчётная модель · экспериментальная</b><details style="margin-top:7px"><summary class="hint">Данные и ограничения</summary><p class="hint">Пики и относительные веса — реконструкция по опубликованным данным MAX. Формы и мощность каналов оценочные; точная функция регуляторов и TruePower не подтверждены. Красные ограничения источника — расчётный бюджет, не фактические ограничения прошивки. Не измерение светильника или PAR.</p></details></div><h2>Каналы источника</h2>'+catalog.beams.channels.map((c,i)=>beamRange(c,i,s)).join('')+'<p id="beamPower" class="hint">'+esc(beamPowerText(s))+'</p>';
+  html+=photo()+'<h2>Каналы источника</h2>'+catalog.beams.channels.map((c,i)=>beamRange(c,i,s)).join('')+'<p id="beamPower" class="hint">'+esc(beamPowerText(s))+'</p>';
  }else{
   html+=photo();
  }
