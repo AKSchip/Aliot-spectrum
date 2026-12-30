@@ -76,7 +76,7 @@ main{padding-bottom:36px}
 <script>'use strict';
 const $=q=>document.querySelector(q);
 const defaults={"aliot": [22, 30, 41, 45, 48, 60, 63, 56, 48, 18, 11, 7, 7], "ati": [2, 1, 1, 0, 0], "orphek": [35, 55, 75, 90, 65, 40, 0, 0]};
-const sources=['Aliot','Radion','Orphek','ATI T5'];
+const sources=['Aliot','Radion','Orphek','ATI T5','BEAMS 2 MAX'];
 const models=['G6 Blue','G6 Pro','G5 Blue','G5 Pro'];
 // Provenance is separate from SDK calculation and grades: no source data altered.
 const radionEvidence={
@@ -98,10 +98,15 @@ const modelLabel=()=>ids[model],key=()=>src===1?ids[model]:sources[src];
 let src=1,model=0,visible=[true,true],states={},toastTimer;
 let catalog;
 const modelInfo=()=>catalog.radion.models.find(m=>m.id===modelLabel());
-function state(){return states[key()]??={source:src===1?modelInfo().manual.channels.map(()=>100):src===2?defaults.orphek.slice():src===3?defaults.ati.slice():[],adapt:0,manual:src===0,levels:catalog.aliot.defaultLevels.slice(),result:null,error:'',loading:false,queuedEdits:[]}}
+const availableSources=()=>sources.slice(0,catalog?.beams?.id==='MAX'?5:4);
+const shortSource=()=>src===1?'Radion':src===2?'Orphek':src===3?'ATI T5':'BEAMS 2 MAX';
+const commonMode=()=>catalog?.commonMetrics==='equal-area-common-v1';
+const beamDefaults=()=>catalog.beams.defaultLevels.slice();
+function state(){return states[key()]??={source:src===1?modelInfo().manual.channels.map(()=>100):src===2?defaults.orphek.slice():src===3?defaults.ati.slice():src===4?beamDefaults():[],beamBase:src===4?beamDefaults():[],beamEdits:[],adapt:0,manual:src===0,levels:catalog.aliot.defaultLevels.slice(),result:null,error:'',loading:false,queuedEdits:[]}}
 function request(){const s=state();const q={requestedW:100,balance:s.adapt};if(src===1){q.source='radion';q.modelId=modelLabel();q.channels=Object.fromEntries(modelInfo().manual.channels.map((c,i)=>[c.id,s.source[i]]));}
 else if(src===2)Object.assign(q,{source:'orphek',channels:s.source.slice(0,6),bars:s.source.slice(6),barLengthCm:90});
 else if(src===3)Object.assign(q,{source:'ati',counts:s.source.slice()});
+else if(src===4)Object.assign(q,{source:'beams',modelId:catalog.beams.id,channels:s.source.slice()});
 else q.source='aliot';return q}
 // Production fixture is deliberately fixed; never accept an API URL from the user, URL or storage.
 const API_BASE='https://179.254.92.102/beta/api/v1/';
@@ -151,7 +156,7 @@ async function pump(){
  job.controller=new AbortController();active=job;lastCalcStart=performance.now();
  try{
   const result=await api('calculate',job.body,job.controller.signal);
-  if(job.id===latest&&active===job){const s=state();s.result=result;s.levels=result.levels.slice();s.error='';s.loading=false;s.queuedEdits=[];renderResult()}
+  if(job.id===latest&&active===job){const s=state();s.result=result;s.levels=result.levels.slice();s.error='';s.loading=false;s.queuedEdits=[];if(src===4){s.source=result.sourceInfo.beams.levels.slice();s.beamBase=s.source.slice();s.beamEdits=[]}renderResult()}
  }catch(e){if(job.id===latest&&active===job&&e.name!=='AbortError'){if(e.status===401){disconnect(e.message)}else{const s=state();s.error=e.message;s.loading=false;renderResult()}}}
  finally{if(active===job){active=null;pump()}}
 }
@@ -164,6 +169,7 @@ function compute(edits){
  if(s.manual){if(edits?.length)s.queuedEdits.push(...edits)}else s.queuedEdits=[];
  const id=++latest;clearTimeout(delay);pending=null;s.error='';s.loading=true;
  const body={request:request()};
+ if(src===4&&s.beamEdits.length){body.request.channels=s.beamBase.slice();body.sourceEdits=s.beamEdits.map(e=>e.slice())}
  if(s.manual){body.levels=s.levels.slice();if(s.queuedEdits.length)body.edits=s.queuedEdits.map(e=>e.slice())}
  renderResult();
  const job={id,body};
@@ -173,11 +179,17 @@ function compute(edits){
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function tabs(a,v,fn){return '<div class="tabs">'+a.map((s,i)=>'<button type="button" class="'+(i===v?'on':'')+'" aria-pressed="'+(i===v)+'" onclick="'+fn+'('+i+')">'+esc(s)+'</button>').join('')+'</div>'}
-function change(i){if(Number.isInteger(i)&&i>=0&&i<sources.length){src=i;draw()}}
+function change(i){if(Number.isInteger(i)&&i>=0&&i<availableSources().length){src=i;draw()}}
 function choose(i){model=i;draw()}
 function reset(){delete states[key()];draw()}
 function range(name,i,v,color,handler,channelId=''){return '<div class="channel" style="--k:'+color+'"><b><i class="dot"></i>'+esc(name)+'</b><input type="range" min="0" max="100" step="1" value="'+v+'" '+(channelId?'data-channel="'+esc(channelId)+'" ':'')+'aria-label="'+esc(name)+'" style="--v:'+v+'%" oninput="'+handler+'(this,'+i+')"><output>'+v+'%</output></div>'}
 function slide(el,i){state().source[i]=+el.value;el.style.setProperty('--v',el.value+'%');el.nextElementSibling.textContent=el.value+'%';refresh()}
+function beamCap(s,i){const cap=(s.result?.sourceInfo?.beams?.estimatedChannelLimits??catalog.beams.estimatedChannelLimits)[i];return Number.isFinite(cap)&&cap>=0&&cap<=100?cap:100}
+function beamRange(c,i,s){const v=s.source[i],cap=beamCap(s,i);return '<div class="channel" style="--k:'+esc(c.color)+'"><b><i class="dot"></i>'+esc(c.name)+'<small class="k-label">'+esc(c.id)+' · '+esc(c.peakNm)+' нм</small></b><input type="range" min="0" max="100" step="0.1" value="'+v+'" data-beam-index="'+i+'" data-beam-limit="'+cap+'" aria-label="BEAMS '+esc(c.id)+'" style="--v:'+v+'%;'+capStyle(v,cap)+'" oninput="beamSlide(this,'+i+')"><output>'+v+'%</output></div>'}
+function beamSlide(el,i){const s=state(),cap=beamCap(s,i),previous=s.source[i],next=Math.round(Math.min(cap,Math.max(0,Number(el.value)||0))*10)/10;
+ const queue=s.beamEdits,last=queue.at(-1);if(next!==previous&&(queue.length<64||last?.[0]===i)){s.source[i]=next;if(last?.[0]===i)last[1]=next;else queue.push([i,next]);refresh()}else syncBeams(s);}
+function beamPowerText(s){const p=s.result?.sourceInfo?.beams?.power;return p?'Оценка нагрузки LED: '+p.estimatedW.toFixed(2).replace('.',',')+' / '+p.limitW+' Вт (DC)'+(p.limited?' · применено расчётное пропорциональное ограничение':''):'Расчётная нагрузка LED · не измерение.'}
+function syncBeams(s){if(src!==4)return;document.querySelectorAll('[data-beam-index]').forEach(el=>{const i=Number(el.dataset.beamIndex),v=s.source[i],cap=beamCap(s,i);el.value=String(v);el.dataset.beamLimit=String(cap);el.style.setProperty('--v',v+'%');el.nextElementSibling.textContent=v+'%';const gradient=capGradient(v,cap);if(gradient)el.style.backgroundImage=gradient;else el.style.removeProperty('background-image')});const note=$('#beamPower');if(note)note.textContent=beamPowerText(s)}
 function count(name,i,disabled=false){return '<div class="row counter"><span>'+esc(name)+'</span><div class="row"><button type="button" aria-label="Уменьшить '+esc(name)+'" '+(disabled?'disabled':'onclick="step('+i+',-1)"')+'>−</button><output>'+(disabled?'Недоступно':state().source[i])+'</output><button type="button" aria-label="Добавить '+esc(name)+'" '+(disabled?'disabled':'onclick="step('+i+',1)"')+'>+</button></div></div>'}
 function step(i,d){state().source[i]=clamp(state().source[i]+d,0,99);draw()}
 function chip(color,label,n){return '<span class="chip"><i style="background:'+color+'"></i>'+esc(label)+' × '+n+'</span>'}
@@ -229,10 +241,11 @@ function aliotFixture(){
  for(let j=0;j<4;j++)for(let i=0;i<13;i++)body+=diode(44+i*21,31+j*20,kColors[(i+j*4)%13],7);
  return fixtureSVG(body,340,125,'Aliot 100W')
 }
-function photo(){return src===1?radixFixture():src===2?orphekFixture():src===3?atiFixture():aliotFixture()}
+function beamsFixture(){let body='<rect x="88" y="19" width="164" height="86" rx="11" fill="url(#silver)" stroke="#8a9bb1"/><rect x="92" y="24" width="156" height="76" rx="7" fill="#1b263b" stroke="#4b5d78"/>';for(let j=0;j<6;j++)body+='<path d="M93 '+(28+j*13)+'H247" stroke="#4b607a" stroke-width="1" opacity=".6"/>';for(const cx of [130,210]){body+='<rect x="'+(cx-26)+'" y="36" width="52" height="52" rx="5" fill="#111d32" stroke="#7185a6"/>';catalog.beams.channels.forEach((c,k)=>{body+=diode(cx+((k%4)-1.5)*10,42+Math.floor(k/4)*12,c.color,3)})}return fixtureSVG(body,340,125,'BEAMS 2 MAX')}
+function photo(){return src===1?radixFixture():src===2?orphekFixture():src===3?atiFixture():src===4?beamsFixture():aliotFixture()}
 function sourcePanel(){
  const s=state();
- let html='<section class="source-panel">'+tabs(sources,src,'change');
+ let html='<section class="source-panel">'+tabs(availableSources(),src,'change');
  if(src===1){
   html+='<div class="group">'+tabs(models,model,'choose')+'</div>'+photo()+evidencePanel();
   html+='<h2>Каналы источника</h2>'+modelInfo().manual.channels.map((c,i)=>range(c.name,i,s.source[i],radixColors[c.id]||'#686fff','slide',c.id)).join('');
@@ -244,6 +257,8 @@ function sourcePanel(){
   html+=photo()+'<h2>Состав ламп</h2>'+lamps.map((name,i)=>count(name,atiIndex[i])).join('');
   const atiLamps=catalog.ati.lamps.filter(l=>l.available&&l.sourceUrl);
   if(atiLamps.length)html+='<details class="hint"><summary>Данные и ограничения ATI</summary><p>Четыре лампы: независимые измерения 2015 г. Purple Plus: график производителя. Относительный вклад ламп оценочный, не измерение абсолютной мощности или PAR.</p>'+atiLamps.map(l=>'<p><a style="color:#78e5ef" href="'+esc(l.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(l.name)+' · каталог</a></p>'+(l.researchSource?'<p><a style="color:#78e5ef" href="'+esc(l.researchSource)+'" target="_blank" rel="noopener noreferrer">Измерения '+esc(l.name)+'</a></p>':'')).join('')+'</details>';
+ }else if(src===4){
+  html+=photo()+'<div style="margin:10px 0 14px;padding:10px 12px;border-radius:10px;border:1px solid #31405a;background:#101a29"><b style="font-size:.88rem;color:#ffca92">Расчётная модель · экспериментальная</b><details style="margin-top:7px"><summary class="hint">Данные и ограничения</summary><p class="hint">Пики и относительные веса — реконструкция по опубликованным данным MAX. Формы и мощность каналов оценочные; точная функция регуляторов и TruePower не подтверждены. Красные ограничения источника — расчётный бюджет, не фактические ограничения прошивки. Не измерение светильника или PAR.</p></details></div><h2>Каналы источника</h2>'+catalog.beams.channels.map((c,i)=>beamRange(c,i,s)).join('')+'<p id="beamPower" class="hint">'+esc(beamPowerText(s))+'</p>';
  }else{
   html+=photo();
  }
@@ -256,17 +271,19 @@ function adaptPanel(){
 }
 function adaptTo(input){state().adapt=+input.value;input.style.setProperty('--v',input.value+'%');$('#adaptValue').textContent=input.value+'%';refresh()}
 function adaptPreset(n){const el=$('#adapt');el.value=n;adaptTo(el)}
-function domain(){return src===3?[350,700]:[380,780]}
+function domain(){return commonMode()&&src!==0?[380,700]:src===3?[350,700]:[380,780]}
+function chartTicks(){const [start,end]=domain();const ns=[];for(let n=start;n<=end;n+=50)ns.push(n);if(ns.at(-1)!==end)ns.push(end);return ns}
+function spectralStops(){const [start,end]=domain();return commonMode()&&src!==0?[[380,'#993bfa'],[450,'#397aff'],[495,'#12e1fd'],[540,'#42e68a'],[580,'#eedf3d'],[635,'#ff8632'],[690,'#ff414a'],[700,'#ed3c42']].map(([nm,c])=>[(nm-start)/(end-start),c]):[[0,'#993bfa'],[.18,'#397aff'],[.29,'#12e1fd'],[.4,'#42e68a'],[.51,'#eedf3d'],[.64,'#ff8632'],[.78,'#ff414a'],[1,'#752443']]}
 const chartLeft=46,chartRight=566,chartTop=10,chartBottom=206;
 const chartX=(n)=>{const [start,end]=domain();return chartLeft+(n-start)/(end-start)*(chartRight-chartLeft)};
 function chartPanel(){
  let grid='';const [start,end]=domain();
- for(let n=start;n<=end;n+=50){const x=chartX(n);grid+='<path d="M'+x+' 10v196"/><text x="'+x+'" y="238" stroke="none" fill="#a2b3cc" text-anchor="middle">'+n+'</text>'}
+ for(const n of chartTicks()){const x=chartX(n);grid+='<path d="M'+x+' 10v196"/><text x="'+x+'" y="238" stroke="none" fill="#a2b3cc" text-anchor="middle">'+n+'</text>'}
  for(let i=0;i<=4;i++){const y=chartBottom-i*(chartBottom-chartTop)/4;grid+='<path d="M'+chartLeft+' '+y+'H'+chartRight+'"/><text id="yTick'+i+'" x="'+(chartLeft-7)+'" y="'+(y+4)+'" stroke="none" fill="#a2b3cc" text-anchor="end"></text>'}
  const title=src===1?'Radion '+models[model]:sources[src];
- return '<section class="compare"><div class="row"><h2>'+(src===0?'Спектр Aliot':'Сравнение спектров')+'</h2><small id="chartUnits" title="Относительные спектры: сравнение формы, не PAR">'+(src===0?'Отн. интенсивность':'%/нм')+'</small></div>'+
+ return '<section class="compare"><div class="row"><h2>'+(src===0?'Спектр Aliot':'Сравнение спектров')+'</h2><small id="chartUnits" title="Относительные спектры: сравнение формы, не PAR">'+(src===0?'Отн. интенсивность':commonMode()?'%/нм · 380–700':'%/нм')+'</small></div>'+
  '<div class="legend '+(src===0?'solo':'')+'"><button class="'+(!visible[0]?'fade':'')+'" aria-pressed="'+visible[0]+'" onclick="toggleCurve(0)"><i style="border-color:#ae9bff"></i>'+esc(title)+'</button><button class="'+(!visible[1]?'fade':'')+'" aria-pressed="'+visible[1]+'" onclick="toggleCurve(1)"><i></i>Aliot</button></div>'+
- '<svg class="chart" viewBox="0 0 588 252" role="img" aria-label="Спектральные кривые SDK"><defs><linearGradient id="rain" gradientUnits="userSpaceOnUse" x1="'+chartLeft+'" y1="0" x2="'+chartRight+'" y2="0"><stop stop-color="#993bfa"/><stop offset=".18" stop-color="#397aff"/><stop offset=".29" stop-color="#12e1fd"/><stop offset=".4" stop-color="#42e68a"/><stop offset=".51" stop-color="#eedf3d"/><stop offset=".64" stop-color="#ff8632"/><stop offset=".78" stop-color="#ff414a"/><stop offset="1" stop-color="#752443"/></linearGradient></defs><g stroke="#2c3a50" font-size="13">'+grid+'</g><g id="curveAliot"><path id="aliotFill" fill="url(#rain)" fill-opacity=".42"/><path id="aliotLine" fill="none" stroke="#65e3da" stroke-width="2.5" stroke-linejoin="round"/></g><g id="curveTarget"><path id="targetLine" fill="none" stroke="#ae9bff" stroke-width="2.2" stroke-dasharray="6 4" stroke-linejoin="round"/></g><rect x="'+chartLeft+'" y="208" width="'+(chartRight-chartLeft)+'" height="5" rx="2" fill="url(#rain)"/></svg><small id="chartStatus" role="status" aria-live="polite" hidden></small><button id="retryCalc" type="button" hidden onclick="compute()">Повторить расчёт</button></section>';
+ '<svg class="chart" viewBox="0 0 588 252" role="img" aria-label="Спектральные кривые SDK"><defs><linearGradient id="rain" gradientUnits="userSpaceOnUse" x1="'+chartLeft+'" y1="0" x2="'+chartRight+'" y2="0">'+spectralStops().map(([p,c])=>'<stop offset="'+p+'" stop-color="'+c+'"/>').join('')+'</linearGradient></defs><g stroke="#2c3a50" font-size="13">'+grid+'</g><g id="curveAliot"><path id="aliotFill" fill="url(#rain)" fill-opacity=".42"/><path id="aliotLine" fill="none" stroke="#65e3da" stroke-width="2.5" stroke-linejoin="round"/></g><g id="curveTarget"><path id="targetLine" fill="none" stroke="#ae9bff" stroke-width="2.2" stroke-dasharray="6 4" stroke-linejoin="round"/></g><rect x="'+chartLeft+'" y="208" width="'+(chartRight-chartLeft)+'" height="5" rx="2" fill="url(#rain)"/></svg><small id="chartStatus" role="status" aria-live="polite" hidden></small><button id="retryCalc" type="button" hidden onclick="compute()">Повторить расчёт</button></section>';
 }
 function toggleCurve(i){if(src===0)return;if(visible[i]&&!visible[1-i])visible[1-i]=true;visible[i]=!visible[i];Array.from($('.legend').children).forEach((el,j)=>{el.classList.toggle('fade',!visible[j]);el.setAttribute('aria-pressed',String(visible[j]))});updateGraph()}
 function points(w,a){const [start,end]=domain();return w.map((n,i)=>[n,a[i]]).filter(([n,y])=>n>=start&&n<=end&&Number.isFinite(y))}
@@ -301,7 +318,7 @@ function axisBase(a=graphData()){
 // Comparison uses the same unit-area physical densities as SDK V1 band calculations.
 // Multiplying by 100 expresses percentage of band energy per nanometre.
 // Standalone Aliot still uses the original power-dependent graph.
-function graphData(){return state().result?.graph??null;}
+function graphData(){const r=state().result;return (src!==0?r?.common?.graph:undefined)??r?.graph??null;}
 function axisInfo(a){
  const base=axisBase(a),peak=a?Math.max((src===0||visible[1])?plottedMax(a.wavelengthNm,a.aliot):0,src!==0&&visible[0]?plottedMax(a.wavelengthNm,a.target):0):0;
  // Only an unexpectedly brighter mixture (e.g. more than four tubes) expands
@@ -324,17 +341,18 @@ function updateGraph(){
  $('#retryCalc').hidden=!s.error||s.loading;
  updateBands();
 }
-function bandData(){return state().result?.bands??null;}
+function bandData(){const r=state().result;return r?.common?.bands??r?.bands??null;}
+function compareData(){const r=state().result;return r?.common?.comparison??r?.comparison??null;}
 function updateBands(){
  const slot=$('#bandsSlot');if(!slot)return;const b=bandData(),wasOpen=slot.querySelector('details')?.open??true;
  const fmt=(v,pct=true)=>Number.isFinite(v)?(Math.abs(v)<.05?0:v).toFixed(1)+(pct?'%':''):'—';
  const delta=v=>Number.isFinite(v)?(v>=.05?'+':'')+fmt(v,false):'—';
- const title=src===1?'Radion':src===2?'Orphek':'ATI T5';
- let html='<details '+(wasOpen?'open':'')+'><summary>Спектральные диапазоны</summary><p class="hint">Доли энергии по физической модели V1'+(b?' · '+b.window+' нм':'')+'.</p>';
+ const title=shortSource();
+ let html='<details '+(wasOpen?'open':'')+'><summary>Спектральные диапазоны</summary><p class="hint">Доли энергии по физической модели V1'+(b?' · '+b.window+' нм':'')+(state().result?.common?' · 100% площади общего окна':'')+'.</p>';
  if(!b){if(state().error)html+='<div class="band-wait">Нет результата</div>';}
  else{html+='<table><thead><tr><th>Диапазон, нм</th>'+(src===0?'':'<th>'+title+'</th>')+'<th>Aliot</th>'+(src===0?'':'<th>Δ, п.п.</th>')+'</tr></thead><tbody>';
  for(let i=0;i<b.edges.length-1;i++)html+='<tr><td>'+b.edges[i]+'–'+b.edges[i+1]+'</td>'+(src===0?'':'<td>'+(b.targetActive?fmt(b.target[i]):'—')+'</td>')+'<td class="aliot">'+(b.aliotActive?fmt(b.aliot[i]):'—')+'</td>'+(src===0?'':'<td class="delta">'+delta(b.delta?.[i])+'</td>')+'</tr>';
- html+='</tbody></table>'}
+ html+='</tbody></table>';const tails=state().result?.common?.additional;if(tails){const cell=t=>!t?.coveredNm||!Number.isFinite(t.percentOfObserved)?'Нет данных':fmt(t.percentOfObserved)+(t.complete?'':' · '+t.coveredNm.join('–')+' нм');html+='<p class="hint">За пределами общего окна: доля от всей известной кривой каждого источника (не от 380–700 нм). Неполное покрытие указано отдельно.</p><table><thead><tr><th>Участок, нм</th>'+(src===0?'':'<th>'+esc(title)+'</th>')+'<th>Aliot</th></tr></thead><tbody>'+[['nearUV','350–380'],['farRed','700–780']].map(([k,label])=>'<tr><td>'+label+'</td>'+(src===0?'':'<td>'+esc(cell(tails.target?.[k]))+'</td>')+'<td>'+esc(cell(tails.aliot?.[k]))+'</td></tr>').join('')+'</tbody></table>'}}
  slot.innerHTML=html+'</details>';
 }
 function powerNote(s){return 'Aliot 100 Вт'+(src===0?' · ручные уровни':s.result?' · '+(s.result.off?'источник выключен':s.result.powerStatus==='channel-saturation'?'Есть каналы на 100%; точная причина ограничения не установлена':s.result.powerStatus==='fit-limited'?'Ограничение текущего расчёта':s.result.powerStatus==='discrete-limit'?'Лимит дискретной настройки':'расчёт V1'):'')+(s.result?' · '+s.result.power.modelW.toFixed(2).replace('.',',')+' Вт':'')+(s.error&&s.result?' · предыдущий расчёт':'')}
@@ -408,21 +426,21 @@ function renderResult(){
   slot.querySelector('#aliotPowerNote').textContent=powerNote(s);
   slot.querySelector('.png').disabled=!graphData()||s.loading||!!s.error;
  }else slot.innerHTML=resultPanel();
- updateGraph();
+ syncBeams(s);updateGraph();
 }
 function toast(message){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.remove(),2600)}
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 async function exportAliotJSON(){const s=state(),session=sessionId;if(!s.result||s.loading||s.error)return;try{const f=await api('export',{levels:s.result.levels});if(session===sessionId)download(new Blob([JSON.stringify(f,null,2)],{type:'application/json'}),f.filename)}catch(e){if(session===sessionId&&e.name!=='AbortError'){if(e.status===401)disconnect(e.message);else toast(e.message)}}}
 function spectrumCard(withLogo=true){
  const a=graphData(),b=bandData();if(!a||!b)return null;
- const s=state(),r=s.result,levels=displayedLevels().slice(),ref=src!==0,sourceName=src===1?'Radion XR15 '+models[model]:src===2?'Orphek Atlantik iCon':src===3?'ATI T5':'Свой спектр';
- const short=src===1?'Radion':src===2?'Orphek':'ATI T5';
+ const s=state(),r=s.result,levels=displayedLevels().slice(),ref=src!==0,sourceName=src===1?'Radion XR15 '+models[model]:src===2?'Orphek Atlantik iCon':src===3?'ATI T5':src===4?'BEAMS 2 MAX':'Свой спектр';
+ const short=shortSource();
  const gold='#ffca92',cyan='#78e5ef',white='#eff5ff',dim='#9eb0c5',bg='#0a1320',panel='#122031',rule='#2c4056';
  const fmt=(v,n=1)=>Number.isFinite(v)?(Math.abs(v)<.00001?0:v).toFixed(n).replace('.',','):'—';
  const pct=v=>Number.isFinite(v)?fmt(v,2)+'%':'—';
  const delta=v=>Number.isFinite(v)?(v>=.005?'+':'')+fmt(Math.abs(v)<.005?0:v,2):'—';
- const chips=src===1?modelInfo().manual.channels.map((ch,i)=>[ch.name,s.source[i]+'%',radixColors[ch.id]||cyan]):src===2?catalog.orphek.order.map((ch,i)=>['CH'+(i+1),s.source[i]+'%',orphekColors[i]]):src===3?lamps.map((name,i)=>[name,s.source[atiIndex[i]]+' шт.',lampTypes[atiIndex[i]].c]):[];
- const extra=src===2?'OR3 90 см: Blue Sky ×'+s.source[6]+'  ·  Blue Plus ×'+s.source[7]:src===1?evidence().badge+' · адаптированный V1':src===3?'Формы: измерения 2015 г. / Purple Plus — каталог':'';
+ const chips=src===1?modelInfo().manual.channels.map((ch,i)=>[ch.name,s.source[i]+'%',radixColors[ch.id]||cyan]):src===2?catalog.orphek.order.map((ch,i)=>['CH'+(i+1),s.source[i]+'%',orphekColors[i]]):src===3?lamps.map((name,i)=>[name,s.source[atiIndex[i]]+' шт.',lampTypes[atiIndex[i]].c]):src===4?catalog.beams.channels.map((ch,i)=>[ch.id,s.source[i]+'%',ch.color]):[];
+ const extra=src===2?'OR3 90 см: Blue Sky ×'+s.source[6]+'  ·  Blue Plus ×'+s.source[7]:src===1?evidence().badge+' · адаптированный V1':src===3?'Формы: измерения 2015 г. / Purple Plus — каталог':src===4?'Экспериментальная реконструкция · TruePower не подтверждён':'';
  const sourceH=ref?89+Math.ceil(chips.length/(src===2?6:src===3?4:5))*73+(extra?34:0):0;
  const cols=src===2?6:src===3?4:5,W=900,chartY=82+(ref?sourceH+18:0),chartH=411,channelY=chartY+chartH+18,channelH=304,bandsY=channelY+channelH+18,bandsH=78+(b.edges.length-1)*34,H=bandsY+bandsH+60;
  const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);
@@ -447,24 +465,24 @@ function spectrumCard(withLogo=true){
  card(chartY,chartH);txt(ref?'Сравнение спектров':'Спектр Aliot',46,chartY+39,24,white,600);
  if(ref){line(562,chartY+30,594,chartY+30,gold,3,[8,5]);txt(short,603,chartY+36,17,gold,500,'left',142)}
  line(755,chartY+30,787,chartY+30,cyan,3);txt('Aliot',797,chartY+36,17,cyan);
- txt(ref?'Доля энергии, %/нм':'Отн. интенсивность по мощности',76,chartY+72,15,dim);txt(ref?'Равная площадь':'Физический график',460,chartY+72,15,dim,600,'center');txt('Длина волны, нм',846,chartY+72,15,dim,500,'right');
+ txt(ref?'Доля энергии, %/нм':'Отн. интенсивность по мощности',76,chartY+72,15,dim);txt(ref?(r.common?'Равная площадь · 380–700 нм':'Равная площадь'):'Физический график',460,chartY+72,15,dim,600,'center');txt('Длина волны, нм',846,chartY+72,15,dim,500,'right');
  const left=76,right=846,top=chartY+92,bottom=chartY+279;
  const max=displayAxis(a),[start,end]=domain();
  const X=w=>left+(w-start)/(end-start)*(right-left),Y=v=>bottom-v/max*(bottom-top);
  for(let i=0;i<=4;i++){const val=max*i/4,yy=Y(val);line(left,yy,right,yy,rule);txt(axisNumber(val),left-9,yy+5,13,dim,500,'right')}
- for(let w=start;w<=end;w+=50){line(X(w),top,X(w),bottom,rule,1,[4,5]);txt(w,X(w),bottom+27,14,dim,500,'center')}
- const gradient=x.createLinearGradient(left,0,right,0);[[0,'#993bfa'],[.18,'#397aff'],[.29,'#12e1fd'],[.4,'#42e68a'],[.51,'#eedf3d'],[.64,'#ff8632'],[.78,'#ff414a'],[1,'#752443']].forEach(([p,col])=>gradient.addColorStop(p,col));
+ for(const w of chartTicks()){line(X(w),top,X(w),bottom,rule,1,[4,5]);txt(w,X(w),bottom+27,14,dim,500,'center')}
+ const gradient=x.createLinearGradient(left,0,right,0);spectralStops().forEach(([p,col])=>gradient.addColorStop(p,col));
  rect(left,bottom+4,right-left,5,gradient,2);
  const cardPoints=arr=>points(a.wavelengthNm,arr);
  const curve=(arr,col,dash=[],fill=false)=>{const pts=cardPoints(arr);if(!pts.length)return;x.beginPath();pts.forEach(([w,v],i)=>i?x.lineTo(X(w),Y(v)):x.moveTo(X(w),Y(v)));if(fill){x.lineTo(X(pts.at(-1)[0]),bottom);x.lineTo(X(pts[0][0]),bottom);x.closePath();x.fillStyle=gradient;x.globalAlpha=.25;x.fill();x.globalAlpha=1;x.beginPath();pts.forEach(([w,v],i)=>i?x.lineTo(X(w),Y(v)):x.moveTo(X(w),Y(v)))}x.strokeStyle=col;x.lineWidth=3;x.lineJoin='round';x.setLineDash(dash);x.stroke();x.setLineDash([])};
  if(src===0||visible[1])curve(a.aliot,cyan,[],true);if(ref&&visible[0])curve(a.target,gold,[9,6]);if(src===0||visible[1])curve(a.aliot,cyan);
  line(46,chartY+318,854,chartY+318);
- const power=r.power,tv=r?.comparison?.TVPercent;
+ const power=r.power,tv=compareData()?.TVPercent;
  const metrics=[['Мощность Aliot',fmt(power.modelW,2)+' Вт'],['По Pmax',fmt(power.tableW,2)+' Вт'],[ref?'Перекрытие (TV)':'Лимит SDK',ref?(Number.isFinite(tv)?pct(100-tv):'—'):'98 Вт']];
  metrics.forEach(([label,value],i)=>{const xx=46+i*273;txt(label,xx,chartY+350,17,dim);txt(value,xx,chartY+383,29,i===0?cyan:white,650)});
  card(channelY,channelH);txt('Каналы Aliot',46,channelY+38,24,white,600);
  levels.forEach((p,i)=>{const xx=i<7?46:465,yy=channelY+75+(i%7)*33;txt('K'+(i+1),xx,yy,17,white,650);txt(catalog.aliot.channels[i].peakNm+' нм',xx+52,yy,16,dim);rect(xx+139,yy-12,175,10,'#2d4055',5);if(p)rect(xx+139,yy-12,175*p/100,10,kColors[i],5);txt(p+'%',xx+378,yy,17,white,600,'right')});
- card(bandsY,bandsH);txt('Диапазоны, нм',46,bandsY+37,23,white,600);
+ card(bandsY,bandsH);txt(r.common?'Диапазоны · 380–700 нм':'Диапазоны, нм',46,bandsY+37,23,white,600);
  if(ref)txt(short,543,bandsY+36,17,gold,550,'right');txt('Aliot',708,bandsY+36,17,cyan,550,'right');if(ref)txt('Δ, п. п.',854,bandsY+36,17,dim,550,'right');
  for(let i=0;i<b.edges.length-1;i++){
   const lo=b.edges[i],hi=b.edges[i+1],yy=bandsY+72+i*34;
@@ -475,7 +493,7 @@ function spectrumCard(withLogo=true){
   txt(b.aliotActive?pct(b.aliot[i]):'—',708,yy,17,white,500,'right');
   if(ref)txt(delta(b.delta?.[i]),854,yy,17,white,500,'right');
  }
- txt(ref?'Физический спектр V1 · равная площадь · не яркость и не PAR':'Физический спектр V1 · шкала по активному составу · не PAR',24,H-22,14,dim,450,'left',650);
+ txt(ref?(r.common?'Форма спектра V1 · 380–700 нм · не яркость и не PAR':'Физический спектр V1 · равная площадь · не яркость и не PAR'):'Физический спектр V1 · шкала по активному составу · не PAR',24,H-22,14,dim,450,'left',650);
  txt('SDK V1',875,H-22,14,dim,450,'right');
  return {canvas:c,name:'Aliot-'+(ref?sourceName.replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,''):'Custom')+'-V1-'+(ref?'Shape-':'')+'B'+s.adapt+'.png'};
 }
