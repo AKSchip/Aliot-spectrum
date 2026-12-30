@@ -1,6 +1,8 @@
 # Aliot Spectrum
 
-[Открыть калькулятор](https://akschip.github.io/Aliot-spectrum/)
+[Открыть калькулятор (стабильная версия 3.0.0)](https://akschip.github.io/Aliot-spectrum/)
+
+[Открыть актуальную Beta](https://akschip.github.io/Aliot-spectrum/beta/). Постоянный адрес тестового интерфейса; сейчас 4.0.0-beta.6, расчёты в серверном API. При согласованном Beta-релизе обновляем `beta/index.html` и `beta/sources.html`, а номер показываем в самом интерфейсе. Новые папки для каждой версии не требуются. Ранее опубликованные адреса `beta/v5/` и `beta/v6/` сохраняются; [предыдущий UI Beta.4](https://github.com/AKSchip/Aliot-spectrum/tree/3dc8b381f192d163f941c8f3c4b1d58819332c11/beta) доступен в истории Git. Старые снимки могут требовать соответствующей версии API.
 
 [Источники и методика расчётных моделей сторонних светильников](https://akschip.github.io/Aliot-spectrum/sources.html). Модели основаны на общедоступных публикациях и независимых измерениях; они не являются официальными пресетами.
 
