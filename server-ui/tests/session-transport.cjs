@@ -115,5 +115,13 @@ const apiOrigin='https://179.254.92.102/beta/api/v1/';
  handler=async()=>reply({apiVersion:1,version:'4.0.0'});await run('connect()');
  handler=async()=>reply({},401);await run("pending={id:latest,body:{request:{source:'aliot'}}};pump()");
  assert.equal(run('sessionController'),null);assert.match(document.querySelector('#betaStatus').textContent,/ещё не обновлён/);
- console.log('anonymous transport, fixed destination, rejection, abort, stale responses, retry OK');
+ // Release contract: older API without new capabilities stays usable, future/mismatched releases do not.
+ for(const data of [{version:'4.0.0',apiVersion:1,releaseVersion:'4.0.0-beta.6'},{version:'4.0.0',apiVersion:1,releaseVersion:'4.0.0-beta.5'},{version:'4.0.0',apiVersion:1,commonMetrics:'equal-area-common-v1'}]){
+  handler=async()=>reply(data);await run('connect()');assert.equal(run('sessionController'),null);assert.match(document.querySelector('#betaStatus').textContent,/Несовместимый выпуск/);
+ }
+ handler=async()=>reply({version:'4.0.0',apiVersion:1,releaseVersion:'4.0.0-beta.4'});
+ await run('connect()');assert.ok(run('sessionController'));assert.match(document.querySelector('#betaActions .hint').textContent,/совместимость Beta.4/);run('disconnect()');
+ handler=async()=>reply({version:'4.0.0',apiVersion:1,releaseVersion:'4.0.0-beta.5',commonMetrics:'equal-area-common-v1',beams:{id:'MAX'}});
+ await run('connect()');assert.ok(run('sessionController'));assert.match(document.querySelector('#betaActions .hint').textContent,/4.0.0-beta.5/);assert.equal(run('availableSources().length'),5);run('disconnect()');
+ console.log('anonymous transport, fixed destination, release compatibility, rejection, abort, stale responses, retry OK');
 })().catch(e=>{console.error(e.message);process.exitCode=1});

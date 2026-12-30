@@ -55,7 +55,7 @@ async function noPersistence(page){
     await page.goto(uiOrigin+prefix+'index.html');
     await page.waitForFunction(()=>document.querySelector('#betaStatus')?.textContent.includes('ещё не обновлён'));
     assert.equal(await page.locator('a:has-text("Источники и методика")').getAttribute('href'),'./sources.html');
-    assert.equal(await page.locator('meta[name=aliot-release]').getAttribute('content'),'4.0.0-beta.4');
+    assert.equal(await page.locator('meta[name=aliot-release]').getAttribute('content'),'4.0.0-beta.5');
     await retry(page);await ready(page);await noPersistence(page);
 
     // Keep last confirmed spectrum and all channel levels during a slow request.
