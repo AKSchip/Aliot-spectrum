@@ -1,0 +1,2633 @@
+{
+  "schemaVersion": 1,
+  "sourcePage": "https://worldwidecorals.com/pages/led-lighting-presets",
+  "sdkRelease": "4.0.0-beta.7",
+  "sdkCommit": "d9d48e97b6611c7d5eee9ed867f66b8f9d1074a9",
+  "profiles": [
+    {
+      "id": "lagoon-1200",
+      "name": "Superstore 1200g Lagoon",
+      "reef": "LPS / Mixed",
+      "modelId": "G6_Blue",
+      "fixture": "XR30",
+      "sourceFile": "Pentagon_11-10.mob",
+      "sourceURL": "https://cdn.shopify.com/s/files/1/0021/4958/0912/files/Pentagon_11-10.mob?v=1699894700",
+      "sha256": "88c8737a4da74f5a077946b53bb8eb967cbf0b4c3902bae1fd104580bf6c7067",
+      "scheduleIntensity": 100,
+      "ignoredChannels": [
+        "Cyan",
+        "Green",
+        "Lime"
+      ],
+      "missingChannels": [],
+      "points": [
+        {
+          "minute": 450,
+          "flags": 7,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "19": 0,
+            "20": 0,
+            "21": 0,
+            "22": 0,
+            "23": 0,
+            "31": 0,
+            "32": 0,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        },
+        {
+          "minute": 465,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 35,
+            "CoolWhite": 35,
+            "WarmWhite": 35
+          },
+          "ignored": {
+            "Green": 35,
+            "Cyan": 100,
+            "Lime": 35
+          },
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 35,
+            "17": 100,
+            "18": 100,
+            "19": 35,
+            "20": 35,
+            "21": 100,
+            "22": 35,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 100,
+            "34": 35,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            8,
+            23,
+            6,
+            100,
+            17,
+            35,
+            7,
+            35,
+            55,
+            4,
+            5,
+            2,
+            4
+          ],
+          "modelW": 39.701,
+          "tableW": 43.022,
+          "relativeIntensity": 100,
+          "shapeTV": 5.33
+        },
+        {
+          "minute": 810,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 35,
+            "CoolWhite": 35,
+            "WarmWhite": 35
+          },
+          "ignored": {
+            "Green": 35,
+            "Cyan": 100,
+            "Lime": 35
+          },
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 35,
+            "17": 100,
+            "18": 100,
+            "19": 35,
+            "20": 35,
+            "21": 100,
+            "22": 35,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 100,
+            "34": 35,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            8,
+            23,
+            6,
+            100,
+            17,
+            35,
+            7,
+            35,
+            55,
+            4,
+            5,
+            2,
+            4
+          ],
+          "modelW": 39.701,
+          "tableW": 43.022,
+          "relativeIntensity": 100,
+          "shapeTV": 5.33
+        },
+        {
+          "minute": 825,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {
+            "Cyan": 100
+          },
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 100,
+            "18": 100,
+            "19": 0,
+            "20": 0,
+            "21": 100,
+            "22": 0,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 100,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            7,
+            23,
+            6,
+            99,
+            16,
+            36,
+            7,
+            35,
+            50,
+            1,
+            3,
+            0,
+            0
+          ],
+          "modelW": 38.879,
+          "tableW": 42,
+          "relativeIntensity": 97.2,
+          "shapeTV": 4.69
+        },
+        {
+          "minute": 1139,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {
+            "Cyan": 100
+          },
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 100,
+            "18": 100,
+            "19": 0,
+            "20": 0,
+            "21": 100,
+            "22": 0,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 100,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            7,
+            23,
+            6,
+            99,
+            16,
+            36,
+            7,
+            35,
+            50,
+            1,
+            3,
+            0,
+            0
+          ],
+          "modelW": 38.879,
+          "tableW": 42,
+          "relativeIntensity": 97.2,
+          "shapeTV": 4.69
+        },
+        {
+          "minute": 1145,
+          "flags": 11,
+          "pointIntensity": 0,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 25,
+            "Moonlight Blue": 25
+          },
+          "raw": {
+            "1": 0,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "19": 0,
+            "20": 0,
+            "21": 0,
+            "22": 0,
+            "23": 0,
+            "31": 25,
+            "32": 25,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        }
+      ],
+      "relativePowerAnchorW": 40.02,
+      "peakIndex": 1
+    },
+    {
+      "id": "sps-1500",
+      "name": "Superstore 1500g Reef",
+      "reef": "SPS",
+      "modelId": "G6_Blue",
+      "fixture": "XR30",
+      "sourceFile": "1500_11-10.mob",
+      "sourceURL": "https://cdn.shopify.com/s/files/1/0021/4958/0912/files/1500_11-10.mob?v=1699894699",
+      "sha256": "39b0c2d386aa1097abd22d196d5fa194a7f7809b5d8f2cf6be1ccfea37f454e4",
+      "scheduleIntensity": 100,
+      "ignoredChannels": [],
+      "missingChannels": [],
+      "points": [
+        {
+          "minute": 480,
+          "flags": 7,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "20": 0,
+            "21": 0,
+            "22": 0,
+            "23": 0,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        },
+        {
+          "minute": 501,
+          "flags": 1,
+          "pointIntensity": 90,
+          "channels": {
+            "UV": 50,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 40,
+            "CoolWhite": 60,
+            "WarmWhite": 60
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 90,
+            "16": 60,
+            "17": 100,
+            "18": 100,
+            "20": 40,
+            "21": 50,
+            "22": 60,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            5,
+            14,
+            0,
+            92,
+            19,
+            36,
+            8,
+            35,
+            56,
+            7,
+            7,
+            2,
+            7
+          ],
+          "modelW": 39.804,
+          "tableW": 43.201,
+          "relativeIntensity": 94.4,
+          "shapeTV": 5.65
+        },
+        {
+          "minute": 795,
+          "flags": 1,
+          "pointIntensity": 90,
+          "channels": {
+            "UV": 50,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 40,
+            "CoolWhite": 60,
+            "WarmWhite": 60
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 90,
+            "16": 60,
+            "17": 100,
+            "18": 100,
+            "20": 40,
+            "21": 50,
+            "22": 60,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            5,
+            14,
+            0,
+            92,
+            19,
+            36,
+            8,
+            35,
+            56,
+            7,
+            7,
+            2,
+            7
+          ],
+          "modelW": 39.804,
+          "tableW": 43.201,
+          "relativeIntensity": 94.4,
+          "shapeTV": 5.65
+        },
+        {
+          "minute": 810,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 50,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 100,
+            "18": 100,
+            "20": 0,
+            "21": 50,
+            "22": 0,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            4,
+            14,
+            0,
+            100,
+            23,
+            38,
+            9,
+            39,
+            59,
+            1,
+            3,
+            0,
+            0
+          ],
+          "modelW": 42.442,
+          "tableW": 45.48,
+          "relativeIntensity": 100,
+          "shapeTV": 4.83
+        },
+        {
+          "minute": 1110,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 50,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 100,
+            "18": 100,
+            "20": 0,
+            "21": 50,
+            "22": 0,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            4,
+            14,
+            0,
+            100,
+            23,
+            38,
+            9,
+            39,
+            59,
+            1,
+            3,
+            0,
+            0
+          ],
+          "modelW": 42.442,
+          "tableW": 45.48,
+          "relativeIntensity": 100,
+          "shapeTV": 4.83
+        },
+        {
+          "minute": 1140,
+          "flags": 11,
+          "pointIntensity": 0,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 0,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "20": 0,
+            "21": 0,
+            "22": 0,
+            "23": 0,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        }
+      ],
+      "relativePowerAnchorW": 42.44,
+      "peakIndex": 3
+    },
+    {
+      "id": "mixed-100",
+      "name": "Superstore 100g Reef",
+      "reef": "Mixed",
+      "modelId": "G5_Blue",
+      "fixture": "XR15",
+      "sourceFile": "100g-wwc-mixed-reef-Template.mob",
+      "sourceURL": "https://cdn.shopify.com/s/files/1/0021/4958/0912/files/100g-wwc-mixed-reef-Template.mob?v=1695755321",
+      "sha256": "02fb6bc1baf75cadcf2684902bfe08b6ef1e532c0cc93ebd0f9003d0efe25c84",
+      "scheduleIntensity": 100,
+      "ignoredChannels": [
+        "WarmWhite"
+      ],
+      "missingChannels": [
+        "Cyan",
+        "Lime"
+      ],
+      "points": [
+        {
+          "minute": 465,
+          "flags": 7,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "Cyan": 0,
+            "Lime": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "19": 0,
+            "20": 0,
+            "21": 0,
+            "22": 0,
+            "23": 0,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        },
+        {
+          "minute": 507,
+          "flags": 1,
+          "pointIntensity": 85,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 24,
+            "Cyan": 0,
+            "Lime": 0
+          },
+          "ignored": {
+            "WarmWhite": 24
+          },
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 85,
+            "16": 24,
+            "17": 100,
+            "18": 100,
+            "19": 0,
+            "20": 0,
+            "21": 100,
+            "22": 24,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            2,
+            15,
+            20,
+            88,
+            22,
+            43,
+            24,
+            82,
+            81,
+            8,
+            8,
+            2,
+            3
+          ],
+          "modelW": 65.047,
+          "tableW": 68.869,
+          "relativeIntensity": 87.77,
+          "shapeTV": 4.77
+        },
+        {
+          "minute": 748,
+          "flags": 1,
+          "pointIntensity": 85,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 25,
+            "Cyan": 0,
+            "Lime": 0
+          },
+          "ignored": {
+            "WarmWhite": 24
+          },
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 85,
+            "16": 25,
+            "17": 100,
+            "18": 100,
+            "19": 0,
+            "20": 0,
+            "21": 100,
+            "22": 24,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            2,
+            15,
+            20,
+            88,
+            22,
+            43,
+            24,
+            82,
+            81,
+            8,
+            9,
+            3,
+            2
+          ],
+          "modelW": 65.135,
+          "tableW": 68.986,
+          "relativeIntensity": 87.89,
+          "shapeTV": 4.82
+        },
+        {
+          "minute": 763,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 0,
+            "Cyan": 0,
+            "Lime": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 100,
+            "18": 100,
+            "19": 0,
+            "20": 0,
+            "21": 100,
+            "22": 0,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            2,
+            18,
+            23,
+            100,
+            23,
+            51,
+            28,
+            93,
+            90,
+            1,
+            2,
+            0,
+            0
+          ],
+          "modelW": 74.174,
+          "tableW": 77.33,
+          "relativeIntensity": 100,
+          "shapeTV": 4.54
+        },
+        {
+          "minute": 1109,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 0,
+            "Cyan": 0,
+            "Lime": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 100,
+            "18": 100,
+            "19": 0,
+            "20": 0,
+            "21": 100,
+            "22": 0,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            2,
+            18,
+            23,
+            100,
+            23,
+            51,
+            28,
+            93,
+            90,
+            1,
+            2,
+            0,
+            0
+          ],
+          "modelW": 74.174,
+          "tableW": 77.33,
+          "relativeIntensity": 100,
+          "shapeTV": 4.54
+        },
+        {
+          "minute": 1140,
+          "flags": 11,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "Cyan": 0,
+            "Lime": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "19": 0,
+            "20": 0,
+            "21": 0,
+            "22": 0,
+            "23": 0,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        }
+      ],
+      "relativePowerAnchorW": 74.17,
+      "peakIndex": 3
+    },
+    {
+      "id": "acro-180",
+      "name": "Winter Park 180 Acro",
+      "reef": "Acropora",
+      "modelId": "G6_Blue",
+      "fixture": "XR30",
+      "sourceFile": "WP180ACRO_1_c9970856-6727-46cd-99c7-bc18eaa7db94.mob",
+      "sourceURL": "https://cdn.shopify.com/s/files/1/0021/4958/0912/files/WP180ACRO_1_c9970856-6727-46cd-99c7-bc18eaa7db94.mob?v=1703718378",
+      "sha256": "ff0883d6822f058d3c24409bc86752893d8c237e7e3836c8cc3ffc563651be9a",
+      "scheduleIntensity": 100,
+      "ignoredChannels": [
+        "Cyan",
+        "Lime"
+      ],
+      "missingChannels": [
+        "WarmWhite"
+      ],
+      "points": [
+        {
+          "minute": 465,
+          "flags": 7,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "20": 0,
+            "21": 0,
+            "23": 0,
+            "31": 0,
+            "32": 0,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        },
+        {
+          "minute": 478,
+          "flags": 1,
+          "pointIntensity": 50,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 100,
+            "CoolWhite": 100,
+            "WarmWhite": 0
+          },
+          "ignored": {
+            "Cyan": 100,
+            "Lime": 100
+          },
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 50,
+            "16": 100,
+            "17": 100,
+            "18": 100,
+            "20": 100,
+            "21": 100,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 100,
+            "34": 100,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            9,
+            24,
+            6,
+            100,
+            16,
+            36,
+            7,
+            34,
+            56,
+            8,
+            6,
+            3,
+            10
+          ],
+          "modelW": 40.528,
+          "tableW": 44.03,
+          "relativeIntensity": 100,
+          "shapeTV": 6.06
+        },
+        {
+          "minute": 719,
+          "flags": 1,
+          "pointIntensity": 50,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 100,
+            "CoolWhite": 100,
+            "WarmWhite": 0
+          },
+          "ignored": {
+            "Cyan": 100,
+            "Lime": 100
+          },
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 50,
+            "16": 100,
+            "17": 100,
+            "18": 100,
+            "20": 100,
+            "21": 100,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 100,
+            "34": 100,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            9,
+            24,
+            6,
+            100,
+            16,
+            36,
+            7,
+            34,
+            56,
+            8,
+            6,
+            3,
+            10
+          ],
+          "modelW": 40.528,
+          "tableW": 44.03,
+          "relativeIntensity": 100,
+          "shapeTV": 6.06
+        },
+        {
+          "minute": 748,
+          "flags": 1,
+          "pointIntensity": 50,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {
+            "Cyan": 100
+          },
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 50,
+            "16": 0,
+            "17": 100,
+            "18": 100,
+            "20": 0,
+            "21": 100,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 100,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            7,
+            23,
+            6,
+            98,
+            16,
+            35,
+            7,
+            34,
+            49,
+            1,
+            3,
+            0,
+            0
+          ],
+          "modelW": 38.124,
+          "tableW": 41.25,
+          "relativeIntensity": 94.17,
+          "shapeTV": 4.72
+        },
+        {
+          "minute": 1111,
+          "flags": 1,
+          "pointIntensity": 50,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {
+            "Cyan": 100
+          },
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 50,
+            "16": 0,
+            "17": 100,
+            "18": 100,
+            "20": 0,
+            "21": 100,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 100,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            7,
+            23,
+            6,
+            98,
+            16,
+            35,
+            7,
+            34,
+            49,
+            1,
+            3,
+            0,
+            0
+          ],
+          "modelW": 38.124,
+          "tableW": 41.25,
+          "relativeIntensity": 94.17,
+          "shapeTV": 4.72
+        },
+        {
+          "minute": 1125,
+          "flags": 11,
+          "pointIntensity": 0,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 0,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "20": 0,
+            "21": 0,
+            "23": 0,
+            "31": 0,
+            "32": 0,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        }
+      ],
+      "relativePowerAnchorW": 40.53,
+      "peakIndex": 1
+    },
+    {
+      "id": "leah-20",
+      "name": "Leah’s 20g Reef",
+      "reef": "Mixed",
+      "modelId": "G5_Blue",
+      "fixture": "XR15",
+      "sourceFile": "WP20g.mob",
+      "sourceURL": "https://cdn.shopify.com/s/files/1/0021/4958/0912/files/WP20g.mob?v=1703710489",
+      "sha256": "685bfa0aecf0062e9d06c1593b63927e2071c2ea4ae1f85746907146438f16ea",
+      "scheduleIntensity": 100,
+      "ignoredChannels": [],
+      "missingChannels": [],
+      "points": [
+        {
+          "minute": 435,
+          "flags": 7,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "Cyan": 0,
+            "Lime": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "20": 0,
+            "21": 0,
+            "23": 0,
+            "31": 0,
+            "32": 0,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        },
+        {
+          "minute": 493,
+          "flags": 1,
+          "pointIntensity": 75,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 15,
+            "Cyan": 0,
+            "Lime": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 75,
+            "16": 15,
+            "17": 100,
+            "18": 100,
+            "20": 0,
+            "21": 100,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            2,
+            18,
+            23,
+            100,
+            23,
+            51,
+            28,
+            94,
+            91,
+            6,
+            7,
+            2,
+            2
+          ],
+          "modelW": 75.366,
+          "tableW": 78.776,
+          "relativeIntensity": 100,
+          "shapeTV": 4.68
+        },
+        {
+          "minute": 639,
+          "flags": 1,
+          "pointIntensity": 75,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 10,
+            "Cyan": 0,
+            "Lime": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 75,
+            "16": 10,
+            "17": 100,
+            "18": 100,
+            "20": 0,
+            "21": 100,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            1,
+            18,
+            23,
+            99,
+            24,
+            51,
+            28,
+            94,
+            89,
+            5,
+            5,
+            0,
+            1
+          ],
+          "modelW": 74.918,
+          "tableW": 78.213,
+          "relativeIntensity": 99.33,
+          "shapeTV": 4.59
+        },
+        {
+          "minute": 1101,
+          "flags": 1,
+          "pointIntensity": 70,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 0,
+            "Cyan": 0,
+            "Lime": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 70,
+            "16": 0,
+            "17": 100,
+            "18": 100,
+            "20": 0,
+            "21": 100,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            2,
+            17,
+            21,
+            94,
+            21,
+            48,
+            26,
+            87,
+            84,
+            1,
+            2,
+            0,
+            0
+          ],
+          "modelW": 68.921,
+          "tableW": 72.27,
+          "relativeIntensity": 91.47,
+          "shapeTV": 4.55
+        },
+        {
+          "minute": 1131,
+          "flags": 1,
+          "pointIntensity": 30,
+          "channels": {
+            "UV": 50,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 0,
+            "Cyan": 0,
+            "Lime": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 30,
+            "16": 0,
+            "17": 100,
+            "18": 100,
+            "20": 0,
+            "21": 50,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            5,
+            0,
+            42,
+            9,
+            21,
+            12,
+            40,
+            40,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 28.568,
+          "tableW": 31.58,
+          "relativeIntensity": 37.93,
+          "shapeTV": 4.48
+        },
+        {
+          "minute": 1155,
+          "flags": 11,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "Cyan": 0,
+            "Lime": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "20": 0,
+            "21": 0,
+            "23": 0,
+            "31": 0,
+            "32": 0,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        }
+      ],
+      "relativePowerAnchorW": 75.37,
+      "peakIndex": 1
+    },
+    {
+      "id": "mixed-500",
+      "name": "Winter Park 500g Reef",
+      "reef": "Mixed",
+      "modelId": "G6_Blue",
+      "fixture": "XR30",
+      "sourceFile": "WP500g.mob",
+      "sourceURL": "https://cdn.shopify.com/s/files/1/0021/4958/0912/files/WP500g.mob?v=1703710489",
+      "sha256": "14dc5404e9a700ee81132841acd6db6736df51c378d4e9e2a4e6f584fa067750",
+      "scheduleIntensity": 100,
+      "ignoredChannels": [
+        "Cyan",
+        "Lime"
+      ],
+      "missingChannels": [],
+      "points": [
+        {
+          "minute": 420,
+          "flags": 7,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "20": 0,
+            "21": 0,
+            "22": 0,
+            "23": 0,
+            "31": 0,
+            "32": 0,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        },
+        {
+          "minute": 435,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 10,
+            "CoolWhite": 40,
+            "WarmWhite": 0
+          },
+          "ignored": {
+            "Cyan": 20,
+            "Lime": 20
+          },
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 40,
+            "17": 100,
+            "18": 100,
+            "20": 10,
+            "21": 100,
+            "22": 0,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 20,
+            "34": 20,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            7,
+            24,
+            6,
+            100,
+            16,
+            36,
+            7,
+            35,
+            52,
+            4,
+            5,
+            1,
+            1
+          ],
+          "modelW": 39.558,
+          "tableW": 42.813,
+          "relativeIntensity": 97.09,
+          "shapeTV": 4.94
+        },
+        {
+          "minute": 660,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 24,
+            "CoolWhite": 71,
+            "WarmWhite": 67
+          },
+          "ignored": {
+            "Cyan": 27,
+            "Lime": 25
+          },
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 71,
+            "17": 100,
+            "18": 100,
+            "20": 24,
+            "21": 100,
+            "22": 67,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 27,
+            "34": 25,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            7,
+            24,
+            6,
+            99,
+            18,
+            35,
+            8,
+            34,
+            54,
+            9,
+            6,
+            4,
+            7
+          ],
+          "modelW": 40.691,
+          "tableW": 44.251,
+          "relativeIntensity": 99.98,
+          "shapeTV": 5.6
+        },
+        {
+          "minute": 735,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 38,
+            "CoolWhite": 67,
+            "WarmWhite": 67
+          },
+          "ignored": {
+            "Cyan": 38,
+            "Lime": 37
+          },
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 67,
+            "17": 100,
+            "18": 100,
+            "20": 38,
+            "21": 100,
+            "22": 67,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 38,
+            "34": 37,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            8,
+            23,
+            6,
+            99,
+            17,
+            35,
+            8,
+            34,
+            55,
+            8,
+            6,
+            5,
+            6
+          ],
+          "modelW": 40.527,
+          "tableW": 44.088,
+          "relativeIntensity": 100,
+          "shapeTV": 5.69
+        },
+        {
+          "minute": 745,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 100,
+            "18": 100,
+            "20": 0,
+            "21": 100,
+            "22": 0,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            7,
+            24,
+            5,
+            99,
+            16,
+            36,
+            7,
+            35,
+            50,
+            1,
+            2,
+            0,
+            0
+          ],
+          "modelW": 38.801,
+          "tableW": 41.88,
+          "relativeIntensity": 95.16,
+          "shapeTV": 4.64
+        },
+        {
+          "minute": 1123,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 100,
+            "Violet": 100,
+            "RoyalBlue": 100,
+            "Blue": 100,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 100,
+            "18": 100,
+            "20": 0,
+            "21": 100,
+            "22": 0,
+            "23": 100,
+            "31": 0,
+            "32": 0,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            7,
+            24,
+            5,
+            99,
+            16,
+            36,
+            7,
+            35,
+            50,
+            1,
+            2,
+            0,
+            0
+          ],
+          "modelW": 38.801,
+          "tableW": 41.88,
+          "relativeIntensity": 95.16,
+          "shapeTV": 4.64
+        },
+        {
+          "minute": 1140,
+          "flags": 11,
+          "pointIntensity": 0,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 0,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "20": 0,
+            "21": 0,
+            "22": 0,
+            "23": 0,
+            "31": 0,
+            "32": 0,
+            "33": 0,
+            "34": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        }
+      ],
+      "relativePowerAnchorW": 40.74,
+      "peakIndex": 3
+    },
+    {
+      "id": "vic-80",
+      "name": "Vic’s 80g Reef",
+      "reef": "Mixed / яркий",
+      "modelId": "G6_Blue",
+      "fixture": "XR30",
+      "sourceFile": "Radion_G6_Blue.mob",
+      "sourceURL": "https://cdn.shopify.com/s/files/1/0021/4958/0912/files/Radion_G6_Blue.mob?v=1702487517",
+      "sha256": "cbad0596bdcfa8fb8623a2a447e2b6ffbaede98398d9904e7e554884d17ec911",
+      "scheduleIntensity": 100,
+      "ignoredChannels": [],
+      "missingChannels": [],
+      "points": [
+        {
+          "minute": 43,
+          "flags": 3,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "20": 0,
+            "21": 0,
+            "22": 0,
+            "23": 0,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        },
+        {
+          "minute": 450,
+          "flags": 7,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "20": 0,
+            "21": 0,
+            "22": 0,
+            "23": 0,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        },
+        {
+          "minute": 480,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 80,
+            "Violet": 80,
+            "RoyalBlue": 80,
+            "Blue": 80,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 80,
+            "18": 80,
+            "20": 0,
+            "21": 80,
+            "22": 0,
+            "23": 80,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            6,
+            23,
+            5,
+            99,
+            16,
+            36,
+            7,
+            35,
+            50,
+            1,
+            2,
+            0,
+            0
+          ],
+          "modelW": 38.691,
+          "tableW": 41.75,
+          "relativeIntensity": 96.56,
+          "shapeTV": 4.64
+        },
+        {
+          "minute": 608,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 80,
+            "Violet": 80,
+            "RoyalBlue": 80,
+            "Blue": 80,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 80,
+            "18": 80,
+            "20": 0,
+            "21": 80,
+            "22": 0,
+            "23": 80,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            6,
+            23,
+            5,
+            99,
+            16,
+            36,
+            7,
+            35,
+            50,
+            1,
+            2,
+            0,
+            0
+          ],
+          "modelW": 38.691,
+          "tableW": 41.75,
+          "relativeIntensity": 96.56,
+          "shapeTV": 4.64
+        },
+        {
+          "minute": 622,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 80,
+            "Violet": 80,
+            "RoyalBlue": 80,
+            "Blue": 80,
+            "Red": 10,
+            "CoolWhite": 40,
+            "WarmWhite": 40
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 40,
+            "17": 80,
+            "18": 80,
+            "20": 10,
+            "21": 80,
+            "22": 40,
+            "23": 80,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            8,
+            23,
+            6,
+            100,
+            16,
+            36,
+            7,
+            35,
+            53,
+            6,
+            7,
+            1,
+            4
+          ],
+          "modelW": 40.028,
+          "tableW": 43.412,
+          "relativeIntensity": 100,
+          "shapeTV": 5.19
+        },
+        {
+          "minute": 737,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 80,
+            "Violet": 80,
+            "RoyalBlue": 80,
+            "Blue": 80,
+            "Red": 10,
+            "CoolWhite": 40,
+            "WarmWhite": 40
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 40,
+            "17": 80,
+            "18": 80,
+            "20": 10,
+            "21": 80,
+            "22": 40,
+            "23": 80,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            8,
+            23,
+            6,
+            100,
+            16,
+            36,
+            7,
+            35,
+            53,
+            6,
+            7,
+            1,
+            4
+          ],
+          "modelW": 40.028,
+          "tableW": 43.412,
+          "relativeIntensity": 100,
+          "shapeTV": 5.19
+        },
+        {
+          "minute": 751,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 80,
+            "Violet": 80,
+            "RoyalBlue": 80,
+            "Blue": 80,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 80,
+            "18": 80,
+            "20": 0,
+            "21": 80,
+            "22": 0,
+            "23": 80,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            6,
+            23,
+            5,
+            99,
+            16,
+            36,
+            7,
+            35,
+            50,
+            1,
+            2,
+            0,
+            0
+          ],
+          "modelW": 38.691,
+          "tableW": 41.75,
+          "relativeIntensity": 96.56,
+          "shapeTV": 4.64
+        },
+        {
+          "minute": 1125,
+          "flags": 1,
+          "pointIntensity": 100,
+          "channels": {
+            "UV": 80,
+            "Violet": 80,
+            "RoyalBlue": 80,
+            "Blue": 80,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 0,
+            "Moonlight Blue": 0
+          },
+          "raw": {
+            "1": 100,
+            "16": 0,
+            "17": 80,
+            "18": 80,
+            "20": 0,
+            "21": 80,
+            "22": 0,
+            "23": 80,
+            "31": 0,
+            "32": 0,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            6,
+            23,
+            5,
+            99,
+            16,
+            36,
+            7,
+            35,
+            50,
+            1,
+            2,
+            0,
+            0
+          ],
+          "modelW": 38.691,
+          "tableW": 41.75,
+          "relativeIntensity": 96.56,
+          "shapeTV": 4.64
+        },
+        {
+          "minute": 1140,
+          "flags": 11,
+          "pointIntensity": 0,
+          "channels": {
+            "UV": 0,
+            "Violet": 0,
+            "RoyalBlue": 0,
+            "Blue": 0,
+            "Red": 0,
+            "CoolWhite": 0,
+            "WarmWhite": 0
+          },
+          "ignored": {},
+          "moon": {
+            "Moonlight": 25,
+            "Moonlight Blue": 25
+          },
+          "raw": {
+            "1": 0,
+            "16": 0,
+            "17": 0,
+            "18": 0,
+            "20": 0,
+            "21": 0,
+            "22": 0,
+            "23": 0,
+            "31": 25,
+            "32": 25,
+            "100": 0,
+            "101": 0
+          },
+          "levels": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "modelW": 0,
+          "tableW": 0,
+          "relativeIntensity": 0,
+          "shapeTV": null
+        }
+      ],
+      "relativePowerAnchorW": 40.03,
+      "peakIndex": 4
+    }
+  ]
+}
